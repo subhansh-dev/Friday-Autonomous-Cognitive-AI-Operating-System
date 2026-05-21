@@ -1,75 +1,131 @@
-# ── FRIDAY CORE DEPENDENCIES ──────────────────────────────────────
-# These are required for Friday to function. Compatible with Python 3.12-3.14.
+# ── FRIDAY DEPENDENCIES ────────────────────────────────────────────
+# Single requirements file for Python 3.12-3.14.
+# Packages incompatible with Python 3.13+ are excluded (tensorflow, mediapipe, etc.)
+#
+# Install: pip install -r requirements.txt
+#
+# Optional extras (install separately if needed):
+#   pip install tensorflow mediapipe        # Gesture ML (Python 3.12 only)
+#   pip install thinq2                       # LG ThinQ AC (no 3.13+ wheel)
 
-# AI / LLM
+# ── AI / LLM ──────────────────────────────────────────────────────
 google-genai>=1.73.0
 openai>=1.30.0
+langchain>=1.2.0
+langchain-core>=1.3.0
+langgraph>=1.1.0
+tiktoken>=0.7.0
 
-# Audio / Voice
+# ── HUGGING FACE / BENCHMARKS ─────────────────────────────────────
+huggingface_hub>=0.24.0
+datasets>=2.14.0
+sentence-transformers>=3.0.0
+
+# ── AUDIO / VOICE ─────────────────────────────────────────────────
 sounddevice>=0.5.0
 soundfile>=0.12.0
 pyttsx3>=2.90
 edge-tts>=6.1.0
 pydub>=0.25.1
+pycaw>=0.0.5
+comtypes>=1.4.0
 
-# Image / Screen
+# ── IMAGE / SCREEN ────────────────────────────────────────────────
 numpy>=2.0.0
 pillow>=11.0.0
 mss>=10.0.0
 opencv-contrib-python>=4.10.0
 
-# Networking
+# ── ML / VISION ───────────────────────────────────────────────────
+scikit-learn>=1.3.0
+# tensorflow>=2.15.0    # EXCLUDED: no Python 3.13+ wheels
+# mediapipe>=0.10.0     # EXCLUDED: no confirmed Python 3.13+ wheels
+# imutils>=0.5.4        # EXCLUDED: depends on mediapipe
+
+# ── NETWORKING ────────────────────────────────────────────────────
 requests>=2.31.0
 urllib3>=2.0.0
 httpx>=0.27.0
 websockets>=12.0
 
-# Automation
+# ── AUTOMATION ────────────────────────────────────────────────────
 pyautogui>=0.9.50
 pyperclip>=1.8.0
 
-# System
+# ── SYSTEM ────────────────────────────────────────────────────────
 psutil>=6.0.0
 watchdog>=4.0.0
 send2trash>=1.8.0
 
-# Math / Parsing
+# ── MATH / PARSING ────────────────────────────────────────────────
 sympy>=1.12.0
 regex>=2024.0.0
 
-# Browser
+# ── BROWSER ───────────────────────────────────────────────────────
 playwright>=1.45.0
 
-# Text Processing
+# ── TEXT PROCESSING ───────────────────────────────────────────────
 beautifulsoup4>=4.12.0
 lxml>=5.0.0
 
-# Data Analysis
+# ── DATA ANALYSIS ─────────────────────────────────────────────────
 polars>=1.0.0
 matplotlib>=3.8.0
 
-# Scheduling
+# ── SCHEDULING ────────────────────────────────────────────────────
 apscheduler>=3.10.0
 
-# Web API Server
+# ── WEB API SERVER ────────────────────────────────────────────────
 fastapi>=0.115.0
 uvicorn>=0.30.0
 pydantic>=2.0.0
 
-# Console / UI
+# ── CACHING & QUEUE ──────────────────────────────────────────────
+redis>=5.0.0
+rq>=2.0.0
+
+# ── CONSOLE / UI ─────────────────────────────────────────────────
 rich>=13.0.0
 tqdm>=4.66.0
 
-# MCP (Model Context Protocol)
+# ── MCP (Model Context Protocol) ─────────────────────────────────
 mcp>=1.0.0
 
-# Notifications
+# ── NOTIFICATIONS ─────────────────────────────────────────────────
 plyer>=2.1.0
 
-# 3D / Gesture (pygame-ce is the maintained fork)
+# ── 3D / GESTURE ─────────────────────────────────────────────────
 pygame-ce>=2.5.0
 PyOpenGL>=3.1.7
 
-# Web Search & Research
+# ── WEB SEARCH & RESEARCH ────────────────────────────────────────
 duckduckgo-search>=6.0.0
 youtube-transcript-api>=0.6.0
+
+# ── AC / APPLIANCE CONTROL ───────────────────────────────────────
+broadlink>=0.18.0
+pymelcloud>=0.1.0
+aircloudy>=0.1.0
+# pydaikin>=2.7.0       # EXCLUDED: requires netifaces (C++ build tools)
+# thinq2>=0.5.0         # EXCLUDED: no Python 3.13+ wheel
+
+# ── CLOUD SERVICES ───────────────────────────────────────────────
+boto3>=1.34.0
+azure-core>=1.30.0
+azure-identity>=1.17.0
+azure-storage-blob>=12.22.0
+
+# ── NETWORK / SECURITY ───────────────────────────────────────────
+dnspython>=2.6.0
+cryptography>=42.0.0
+paramiko>=3.4.0
+
+# ── WINDOWS ONLY ─────────────────────────────────────────────────
+pywin32>=306  ; platform_system == 'Windows'
+pywinauto>=0.6.8  ; platform_system == 'Windows'
+win10toast>=0.9  ; platform_system == 'Windows'
+pygetwindow>=0.0.9  ; platform_system == 'Windows'
+screen-brightness-control>=0.22.0  ; platform_system == 'Windows'
+
+# ── MISC ──────────────────────────────────────────────────────────
+folium>=0.17.0

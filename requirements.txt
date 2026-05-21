@@ -38,9 +38,9 @@ opencv-contrib-python>=4.10.0
 
 # ── ML / VISION ───────────────────────────────────────────────────
 scikit-learn>=1.3.0
-# tensorflow>=2.15.0    # EXCLUDED: no Python 3.13+ wheels
-# mediapipe>=0.10.0     # EXCLUDED: no confirmed Python 3.13+ wheels
-# imutils>=0.5.4        # EXCLUDED: depends on mediapipe
+tensorflow>=2.15.0
+mediapipe>=0.10.0
+imutils>=0.5.4
 
 # ── NETWORKING ────────────────────────────────────────────────────
 requests>=2.31.0

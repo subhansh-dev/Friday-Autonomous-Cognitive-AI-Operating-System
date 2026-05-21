@@ -19,7 +19,7 @@
   <a href="https://github.com/subhansh-dev/Friday/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/subhansh-dev/Friday" alt="License" />
   </a>
-  <a href="https://python.org/versions/3.11">
+  <a href="https://python.org/versions/3.12">
     <img src="https://img.shields.io/badge/Python-3.12+-blue" alt="Python" />
   </a>
 </p>
@@ -62,7 +62,7 @@
 - [Features At A Glance](#-features-at-a-glance)
 - [Benchmark Results](#-benchmark-results)
 - [Cognitive Architecture](#-cognitive-architecture)
-- [Core Brain Systems (50 Modules)](#-core-brain-systems-50-modules)
+- [Core Brain Systems (62 Modules)](#-core-brain-systems-62-modules)
 - [Autonomous Research Agent](#-autonomous-research-agent)
 - [Creative Studio](#-creative-studio)
 - [Document Intelligence](#-document-intelligence)
@@ -88,9 +88,9 @@
 
 ## 🌟 About F.R.I.D.A.Y
 
-**F.R.I.D.A.Y.** is a next-generation **Autonomous Cognitive AI Operating System** — not a chatbot, not a wrapper around an API. A full cognitive architecture with real-time voice interaction, 38 cognitive modules, autonomous research and creative writing engines, document intelligence, 56 tool actions, neural memory systems, and autonomous decision-making.
+**F.R.I.D.A.Y.** is a next-generation **Autonomous Cognitive AI Operating System** — not a chatbot, not a wrapper around an API. A full cognitive architecture with real-time voice interaction, 62 cognitive brain modules, autonomous research and creative writing engines, document intelligence, 56 tool actions, neural memory systems, and autonomous decision-making.
 
-**95,000+ lines of Python. 180+ source files. Zero shortcuts.** *(~115,000 lines total counting everything — configs, docs, assets, the works.)*
+**95,000+ lines of Python. 185 source files. Zero shortcuts.** *(~115,000 lines total counting everything — configs, docs, assets, the works.)*
 
 Built as the spiritual successor to Jarvis-MT67, Friday represents a new paradigm in AI assistance — not just responding to commands, but actively learning, anticipating needs, and evolving with each interaction.
 
@@ -100,7 +100,7 @@ Built as the spiritual successor to Jarvis-MT67, Friday represents a new paradig
 |---------------------------|---------------|
 | Stateless — forgets you every session | **Neural memory** with Hebbian learning across sessions |
 | Reactive — waits for commands | **Proactive** — anticipates needs, idle exploration, autonomous goal pursuit |
-| Single model, single purpose | **50 cognitive modules** coordinating via Global Workspace |
+| Single model, single purpose | **62 cognitive modules** coordinating via Global Workspace |
 | No self-awareness | **Self-model** + **introspection engine** with confidence calibration & bias detection |
 | No learning from mistakes | **Dreaming system** replays experiences, **code evolution** enables self-improvement |
 | Generic responses | **Theory of mind** models the user's expertise, intent, and emotional state |
@@ -150,7 +150,7 @@ System 2 (complex): Plan → Simulate → Execute → Verify → Reflect → Lea
 - **Cognitive Gating** — Automatically classifies tasks as simple (System 1, instant) or complex (System 2, full pipeline)
 - **Thinking Loop** — Multi-pass reasoning for hard problems: understand → plan → refine (up to 3 passes, skipped for simple requests)
 - **Module Competition** — Modules bid for processing rights instead of rigid orchestration (Minsky Society of Mind)
-- **6 Memory Systems** — Neural, episodic, vector, procedural, working, and global workspace — all actively used
+- **9 Memory Systems** — Neural, episodic, vector, procedural, working, global workspace, associative (spreading activation), predictive (anticipatory), and consolidation (episodic→semantic) — all actively used
 - **Learning Engine** — Records lessons from every task, reflects on mistakes, reuses successful patterns
 - **Proactive Engine** — Anticipates needs based on patterns, offers help before asked
 - **Curiosity Drive** — Explores unknowns, investigates surprises, suggests improvements
@@ -168,7 +168,7 @@ System 2 (complex): Plan → Simulate → Execute → Verify → Reflect → Lea
 
 | Category | What It Does |
 |----------|-------------|
-| 🧠 **Cognition** | 50 cognitive modules — self-awareness, active inference, intuition engine, metacognitive monitor, emotional regulation, dreaming, curiosity, learning, procedural memory, episodic memory, vector memory, code intelligence, **+ 12 AGI pillars** |
+| 🧠 **Cognition** | 62 cognitive modules — self-awareness, active inference, intuition engine, metacognitive monitor, emotional regulation, dreaming, curiosity, learning, procedural memory, episodic memory, vector memory, code intelligence, **+ 12 AGI pillars** |
 | 🔬 **Research** | **Autonomous research agent** — knowledge graph construction, entity extraction, claim tracking, contradiction detection, multi-source synthesis, citation management |
 | ✍️ **Creative** | **Creative studio** — story planning (4 structures), world building, character engine, 6 style profiles, 8 poetry forms, beat guidance, dialogue system |
 | 📄 **Documents** | **Document intelligence** — contract review with risk assessment, argument mapping, fallacy detection, bias detection, reading level analysis, cross-document reasoning |
@@ -320,7 +320,7 @@ Friday's cognitive architecture is grounded in peer-reviewed research from neuro
 
 ---
 
-## 🧠 Core Brain Systems (50 Modules)
+## 🧠 Core Brain Systems (62 Modules)
 
 F.R.I.D.A.Y.'s brain lives in `brain/` — 14 interconnected modules totaling **32,800+ lines**.
 
@@ -1495,7 +1495,7 @@ friday/
 | Layer | Technology |
 |-------|-----------|
 | **AI Models** | Gemini 2.5 Flash (Live API), Anthropic Claude |
-| **Language** | Python 3.11 – 3.12 (3.13+ not supported — MediaPipe has no wheels) |
+| **Language** | Python 3.12 – 3.13+ |
 | **Voice** | Gemini Live API, sounddevice |
 | **Vision** | MediaPipe (hands, face), OpenCV |
 | **ML** | TensorFlow (LSTM gesture model) |
@@ -1618,14 +1618,14 @@ python setup.py --all
 
 | Group | What it installs | Python 3.13+? |
 |-------|-----------------|---------------|
-| `gestures` | TensorFlow, MediaPipe, scikit-learn | ❌ 3.12 only |
+| `gestures` | TensorFlow, MediaPipe, scikit-learn | ✅ |
 | `ai` | LangChain, sentence-transformers, HuggingFace | ✅ |
 | `ac` | Broadlink, pydaikin, pymelcloud, aircloudy, thinq2 | ✅ |
 | `cloud` | boto3, Azure SDK, Redis | ✅ |
 | `security` | dnspython, cryptography | ✅ |
 | `windows` | pywin32, pycaw, pygetwindow, etc. | ✅ (Windows only) |
 
-> **⚠️ Python 3.13/3.14 Users:** Skip the `gestures` group — TensorFlow has no wheels yet. Everything else works.
+> All dependency groups work on Python 3.12+.
 
 ### Step 4 — Install Playwright browsers
 

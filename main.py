@@ -3035,16 +3035,17 @@ class FridayLive:
             cat = "notes"
         key = args.get("key", "").strip().lower().replace(" ", "_")
         val = args.get("value", "").strip()
-        if key and val:
-            try:
+
+        async def _run():
+            if key and val:
                 if _brain_coordinator_ok and get_memory_coordinator:
                     get_memory_coordinator().remember(cat, key, val)
                 elif get_brain:
                     brain = get_brain()
                     if brain:
                         brain.encode(cat, key, val)
-            except Exception:
-                pass
+
+        await self._run_tool_with_timeout(_run)
         if not self.ui.muted:
             self.ui.set_state("LISTENING")
         return "ok"
@@ -3056,8 +3057,9 @@ class FridayLive:
             brain = None
         if not brain:
             return "Brain memory not available."
-        act = args.get("action", "stats")
-        try:
+
+        async def _run():
+            act = args.get("action", "stats")
             if act == "recall":
                 entry = brain.recall_by_key(
                     args.get("category", "notes"), args.get("key", ""))
@@ -3140,13 +3142,16 @@ class FridayLive:
                         f"{stats['categories']} cats, "
                         f"avg strength {stats['avg_strength']}, "
                         f"{stats['total_pruned']} pruned")
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Brain memory error: {e}"
 
     @register_tool("memory_stats")
     async def _tool_memory_stats(self, args):
         if _brain_coordinator_ok and get_memory_coordinator:
-            try:
+            async def _run():
                 coord = get_memory_coordinator()
                 stats = coord.get_stats()
                 lines = []
@@ -3172,6 +3177,9 @@ class FridayLive:
                 if not lines:
                     return "Memory systems initialized but no stats available."
                 return "\n".join(lines)
+
+            try:
+                return await self._run_tool_with_timeout(_run)
             except Exception as e:
                 return f"Memory stats error: {e}"
         return "Memory coordinator not available."
@@ -3225,7 +3233,7 @@ class FridayLive:
             if action == "get_suggestions":
                 context_str = args.get("context", "")
                 context = {"keywords": context_str.lower().split() if context_str else []}
-                suggestions = engine.get_suggestions(context)
+                suggestions = await self._run_tool_with_timeout(lambda: engine.get_suggestions(context))
                 if not suggestions:
                     return "No suggestions at this time."
                 lines = ["Proactive suggestions:"]
@@ -3242,7 +3250,7 @@ class FridayLive:
                 return "No action specified."
 
             elif action == "get_patterns":
-                patterns = engine.get_top_patterns(limit=10)
+                patterns = await self._run_tool_with_timeout(lambda: engine.get_top_patterns(limit=10))
                 if not patterns:
                     return "No patterns learned yet."
                 lines = ["Your top actions:"]
@@ -3270,7 +3278,7 @@ class FridayLive:
             checkin = self._proactive_checkin
 
             if action == "status":
-                status = checkin.get_status()
+                status = await self._run_tool_with_timeout(checkin.get_status)
                 lines = [
                     "Proactive Check-In Status:",
                     f"  Silence: {status['silence_human']}",
@@ -3283,7 +3291,7 @@ class FridayLive:
                 return "\n".join(lines)
 
             elif action == "scan_reminders":
-                reminders = checkin.scan_reminder_files()
+                reminders = await self._run_tool_with_timeout(checkin.scan_reminder_files)
                 if not reminders:
                     return "No upcoming reminders found."
                 lines = ["Upcoming reminders:"]
@@ -3315,7 +3323,7 @@ class FridayLive:
             orch = self._agi_orchestrator
 
             if action == "status":
-                status = orch.get_system_status()
+                status = await self._run_tool_with_timeout(orch.get_system_status)
                 health = status.get("system_health", 0)
                 available = status.get("modules_available", 0)
                 total = status.get("modules_total", 0)
@@ -3338,7 +3346,7 @@ class FridayLive:
                 return "\n".join(lines)
 
             elif action == "maintenance":
-                result = orch.run_maintenance_cycle()
+                result = await self._run_long_tool_with_timeout(orch.run_maintenance_cycle)
                 tasks = result.get("tasks", {})
                 lines = ["Maintenance cycle results:"]
                 for task_name, task_result in tasks.items():
@@ -3347,7 +3355,7 @@ class FridayLive:
                 return "\n".join(lines) if tasks else "No maintenance tasks ran."
 
             elif action == "stats":
-                stats = orch.get_stats()
+                stats = await self._run_tool_with_timeout(orch.get_stats)
                 iq = stats.get("latest_iq_proxy", "N/A")
                 success = stats.get("goal_success_rate", 0)
                 health = stats.get("system_health", 0)
@@ -3406,7 +3414,8 @@ class FridayLive:
             return "Please provide a query for analogy reasoning."
         source_domain = args.get("source_domain", "")
         target_domain = args.get("target_domain", "")
-        try:
+
+        def _run():
             engine = self._analogy_engine
             # Extract relational structure from the query
             if hasattr(engine, "extract_relational_structure"):
@@ -3450,6 +3459,9 @@ class FridayLive:
                     )
                 return "\n".join(lines)
             return "Analogy engine cannot extract relational structures."
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Analogy reasoning error: {e}"
 
@@ -3462,7 +3474,8 @@ class FridayLive:
         if not events:
             return "Please provide events to analyze."
         question = args.get("question", "")
-        try:
+
+        def _run():
             reasoner = self._causal_reasoner
             lines = [f"Causal analysis:"]
             # Find causes
@@ -3499,6 +3512,9 @@ class FridayLive:
                     f"{stats.get('total_edges', 0)} edges"
                 )
             return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Causal analysis error: {e}"
 
@@ -3512,7 +3528,8 @@ class FridayLive:
             return "Please describe the problem to solve."
         constraints = args.get("constraints", "")
         num_ideas = min(int(args.get("num_ideas", 5)), 10)
-        try:
+
+        def _run():
             engine = self._creativity_engine
             lines = [f"Creative solutions for: {problem[:80]}"]
             # Generate alternatives
@@ -3549,6 +3566,9 @@ class FridayLive:
                     f"{stats.get('total_blends', 0)} blends"
                 )
             return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Creative solving error: {e}"
 
@@ -3558,7 +3578,8 @@ class FridayLive:
         if not self._meta_learner:
             return "Meta-learner not available."
         action = args.get("action", "strategies")
-        try:
+
+        def _run():
             ml = self._meta_learner
             if action == "load":
                 if hasattr(ml, "get_all_domains"):
@@ -3596,6 +3617,9 @@ class FridayLive:
                 return "Calibration data not available."
 
             return f"Unknown meta_reflect action: {action}"
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Meta-reflection error: {e}"
 
@@ -3605,7 +3629,8 @@ class FridayLive:
         if not self._integrated_info:
             return "Integrated information module not available."
         action = args.get("action", "report")
-        try:
+
+        def _run():
             ii = self._integrated_info
             if action == "phi":
                 if hasattr(ii, "update"):
@@ -3645,6 +3670,8 @@ class FridayLive:
                     return "\n".join(lines)
                 return "Consciousness report not available."
 
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Consciousness check error: {e}"
 
@@ -3655,7 +3682,8 @@ class FridayLive:
             return "Intuition engine not available."
         situation = args.get("situation", "")
         domain = args.get("domain", "")
-        try:
+
+        def _run():
             ie = self._intuition_engine
             result = ie.recognize(situation, domain=domain if domain else None)
             if result:
@@ -3672,6 +3700,9 @@ class FridayLive:
                     lines.append("✅ High confidence — intuitive response sufficient")
                 return "\n".join(lines)
             return "No matching pattern found. This is a novel situation — recommend System 2 reasoning."
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Intuition check error: {e}"
 
@@ -3681,7 +3712,8 @@ class FridayLive:
         if not self._emotional_regulation:
             return "Emotional regulation module not available."
         action = args.get("action", "status")
-        try:
+
+        def _run():
             er = self._emotional_regulation
             if action == "status":
                 if hasattr(er, "get_status"):
@@ -3719,6 +3751,9 @@ class FridayLive:
                 return "Regulation not available."
 
             return f"Unknown emotional_state action: {action}"
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Emotional state error: {e}"
 
@@ -3730,7 +3765,8 @@ class FridayLive:
         event = args.get("event", "")
         context_str = args.get("context", "")
         goals_str = args.get("goals", "")
-        try:
+
+        def _run():
             ca = self._cognitive_appraisal
             context = {}
             if context_str:
@@ -3746,6 +3782,9 @@ class FridayLive:
                 f"  Coping strategy: {result.coping_strategy}",
             ]
             return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Appraisal error: {e}"
 
@@ -3755,7 +3794,8 @@ class FridayLive:
         if not self._cognitive_load:
             return "Cognitive load module not available."
         action = args.get("action", "status")
-        try:
+
+        def _run():
             cl = self._cognitive_load
             if action == "estimate":
                 task = args.get("task", "")
@@ -3805,6 +3845,9 @@ class FridayLive:
                 return f"Cleared {count} chunks from working memory."
 
             return f"Unknown cognitive_load_check action: {action}"
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Cognitive load error: {e}"
 
@@ -4277,64 +4320,76 @@ class FridayLive:
     @register_tool("system_sentinel")
     async def _tool_sentinel(self, args):
         act = args.get("action", "status").lower()
-        if act == "start":
-            if not self._sentinel:
-                if not _skills_ok:
-                    return "Sentinel module not available."
-                self._sentinel = SystemSentinel()
-                return "System sentinel monitoring started."
-            return "Already running."
-        elif act == "stop":
-            if self._sentinel:
-                self._sentinel.stop()
-                self._sentinel = None
-                return "Stopped."
-            return "Not running."
-        else:
-            if self._sentinel:
-                s = self._sentinel.get_current_stats()
-                return f"CPU: {s['cpu']:.0f}%, RAM: {s['ram']:.0f}%, Disk: {s['disk']:.0f}%"
-            return "Sentinel not running. Call with action=start first."
+
+        def _run():
+            if act == "start":
+                if not self._sentinel:
+                    if not _skills_ok:
+                        return "Sentinel module not available."
+                    self._sentinel = SystemSentinel()
+                    return "System sentinel monitoring started."
+                return "Already running."
+            elif act == "stop":
+                if self._sentinel:
+                    self._sentinel.stop()
+                    self._sentinel = None
+                    return "Stopped."
+                return "Not running."
+            else:
+                if self._sentinel:
+                    s = self._sentinel.get_current_stats()
+                    return f"CPU: {s['cpu']:.0f}%, RAM: {s['ram']:.0f}%, Disk: {s['disk']:.0f}%"
+                return "Sentinel not running. Call with action=start first."
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("neural_clipboard")
     async def _tool_clipboard(self, args):
         act = args.get("action", "status").lower()
-        if act == "start":
-            if not self._clipboard:
-                if not _skills_ok:
-                    return "Clipboard module not available."
-                self._clipboard = NeuralClipboard()
-                return "Neural clipboard monitoring started."
-            return "Already running."
-        elif act == "history":
-            if self._clipboard:
-                hist = self._clipboard.get_history()
-                items = "\n".join(f"  {c[:80]}" for c in hist[-5:])
-                return f"Clipboard history ({len(hist)} items):\n{items}"
-            return "Clipboard not active. Call with action=start first."
-        else:
-            if self._clipboard:
-                return f"Clipboard active, {len(self._clipboard.get_history())} items."
-            return "Clipboard inactive."
+
+        def _run():
+            if act == "start":
+                if not self._clipboard:
+                    if not _skills_ok:
+                        return "Clipboard module not available."
+                    self._clipboard = NeuralClipboard()
+                    return "Neural clipboard monitoring started."
+                return "Already running."
+            elif act == "history":
+                if self._clipboard:
+                    hist = self._clipboard.get_history()
+                    items = "\n".join(f"  {c[:80]}" for c in hist[-5:])
+                    return f"Clipboard history ({len(hist)} items):\n{items}"
+                return "Clipboard not active. Call with action=start first."
+            else:
+                if self._clipboard:
+                    return f"Clipboard active, {len(self._clipboard.get_history())} items."
+                return "Clipboard inactive."
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("social_pulse")
     async def _tool_social_pulse(self, args):
         act = args.get("action", "status").lower()
-        if act == "start":
-            if not self._social_pulse:
-                if not _skills_ok:
-                    return "Social pulse module not available."
-                self._social_pulse = SocialPulse()
-                return "Social pulse monitoring started."
-            return "Already running."
-        elif act == "update_keywords":
-            kw = args.get("keywords", [])
-            if self._social_pulse and kw:
-                self._social_pulse.update_keywords(kw)
-                return f"Keywords updated: {', '.join(kw)}"
-            return "No keywords or pulse not started."
-        else:
-            return f"Social pulse {'active' if self._social_pulse else 'inactive'}."
+
+        def _run():
+            if act == "start":
+                if not self._social_pulse:
+                    if not _skills_ok:
+                        return "Social pulse module not available."
+                    self._social_pulse = SocialPulse()
+                    return "Social pulse monitoring started."
+                return "Already running."
+            elif act == "update_keywords":
+                kw = args.get("keywords", [])
+                if self._social_pulse and kw:
+                    self._social_pulse.update_keywords(kw)
+                    return f"Keywords updated: {', '.join(kw)}"
+                return "No keywords or pulse not started."
+            else:
+                return f"Social pulse {'active' if self._social_pulse else 'inactive'}."
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("auto_doc")
     async def _tool_auto_doc(self, args):
@@ -4357,68 +4412,76 @@ class FridayLive:
         if isinstance(self._digital_twin, _NullModule):
             return "Digital twin module not available."
         act = args.get("action", "status").lower()
-        if act == "set_style":
-            valid_styles = {"professional", "casual", "techy", "aggressive", "witty"}
-            requested = args.get("style", "professional")
-            if requested not in valid_styles:
-                return f"Unknown style '{requested}'. Options: {', '.join(valid_styles)}"
-            return self._digital_twin.set_style(requested)
-        elif act == "draft":
-            return self._digital_twin.draft_message(args.get("prompt", ""), args.get("style", None))
-        elif act == "analyze":
-            samples = args.get("samples", [])
-            if not samples or not isinstance(samples, list):
-                return "Please provide text samples to analyze."
-            valid_samples = [s for s in samples if isinstance(s, str) and s.strip()]
-            if not valid_samples:
-                return "No valid text samples provided."
-            style = self._digital_twin.analyze_user_style(valid_samples)
-            return f"Detected writing style: {style}" if style else "Could not determine style from samples."
-        else:
-            style = getattr(self._digital_twin, "current_style", "unknown")
-            return f"Digital Twin active. Style: {style}"
+
+        def _run():
+            if act == "set_style":
+                valid_styles = {"professional", "casual", "techy", "aggressive", "witty"}
+                requested = args.get("style", "professional")
+                if requested not in valid_styles:
+                    return f"Unknown style '{requested}'. Options: {', '.join(valid_styles)}"
+                return self._digital_twin.set_style(requested)
+            elif act == "draft":
+                return self._digital_twin.draft_message(args.get("prompt", ""), args.get("style", None))
+            elif act == "analyze":
+                samples = args.get("samples", [])
+                if not samples or not isinstance(samples, list):
+                    return "Please provide text samples to analyze."
+                valid_samples = [s for s in samples if isinstance(s, str) and s.strip()]
+                if not valid_samples:
+                    return "No valid text samples provided."
+                style = self._digital_twin.analyze_user_style(valid_samples)
+                return f"Detected writing style: {style}" if style else "Could not determine style from samples."
+            else:
+                style = getattr(self._digital_twin, "current_style", "unknown")
+                return f"Digital Twin active. Style: {style}"
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("cognitive_status")
     async def _tool_cognitive_status(self, args):
         if not _skills_ok:
             return "Cognitive skills module not available."
         component = args.get("component", "all").lower()
-        parts = []
-        try:
-            if component in ("all", "working_memory"):
-                from skills.working_memory import get_working_memory
-                wm = get_working_memory()
-                status = wm.get_status()
-                parts.append(f"Working Memory: {status['slots_used']}/{status['slots_max']} slots"
-                             + (f" | Goal: {status['goal']}" if status['goal'] else ""))
-            if component in ("all", "metacognition"):
-                from skills.meta_reflect import get_meta_reflection
-                meta = get_meta_reflection()
-                stats = meta.get_stats()
-                parts.append(f"Metacognition: {stats['total_reflections']} reflections, "
-                             f"{stats['tools_with_issues']} tools with issues")
-            if component in ("all", "decisions"):
-                from skills.decision_journal import get_decision_journal
-                dj = get_decision_journal()
-                stats = dj.get_stats()
-                parts.append(f"Decision Journal: {stats['total_entries']} entries")
-            if component in ("all", "replay"):
-                from skills.experience_replay import get_experience_replay
-                er = get_experience_replay()
-                stats = er.get_stats()
-                parts.append(f"Experience Replay: {stats['templates_stored']} templates, "
-                             f"{stats['overall_success_rate']} success rate")
-            if component in ("all", "planner"):
-                from skills.adaptive_planner import get_adaptive_planner
-                ap = get_adaptive_planner()
-                stats = ap.get_stats()
-                parts.append(f"Adaptive Planner: {stats['strategies_tracked']} strategies")
-            if component in ("all", "gating"):
-                from skills.cognitive_gating import assess_complexity
-                parts.append("Cognitive Gating: active (rule-based classifier)")
-        except Exception as e:
-            parts.append(f"Error reading status: {e}")
-        return "\n".join(parts) if parts else "No cognitive components available."
+
+        def _run():
+            parts = []
+            try:
+                if component in ("all", "working_memory"):
+                    from skills.working_memory import get_working_memory
+                    wm = get_working_memory()
+                    status = wm.get_status()
+                    parts.append(f"Working Memory: {status['slots_used']}/{status['slots_max']} slots"
+                                 + (f" | Goal: {status['goal']}" if status['goal'] else ""))
+                if component in ("all", "metacognition"):
+                    from skills.meta_reflect import get_meta_reflection
+                    meta = get_meta_reflection()
+                    stats = meta.get_stats()
+                    parts.append(f"Metacognition: {stats['total_reflections']} reflections, "
+                                 f"{stats['tools_with_issues']} tools with issues")
+                if component in ("all", "decisions"):
+                    from skills.decision_journal import get_decision_journal
+                    dj = get_decision_journal()
+                    stats = dj.get_stats()
+                    parts.append(f"Decision Journal: {stats['total_entries']} entries")
+                if component in ("all", "replay"):
+                    from skills.experience_replay import get_experience_replay
+                    er = get_experience_replay()
+                    stats = er.get_stats()
+                    parts.append(f"Experience Replay: {stats['templates_stored']} templates, "
+                                 f"{stats['overall_success_rate']} success rate")
+                if component in ("all", "planner"):
+                    from skills.adaptive_planner import get_adaptive_planner
+                    ap = get_adaptive_planner()
+                    stats = ap.get_stats()
+                    parts.append(f"Adaptive Planner: {stats['strategies_tracked']} strategies")
+                if component in ("all", "gating"):
+                    from skills.cognitive_gating import assess_complexity
+                    parts.append("Cognitive Gating: active (rule-based classifier)")
+            except Exception as e:
+                parts.append(f"Error reading status: {e}")
+            return "\n".join(parts) if parts else "No cognitive components available."
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("decision_review")
     async def _tool_decision_review(self, args):
@@ -4427,29 +4490,33 @@ class FridayLive:
         query = args.get("query", "")
         tool = args.get("tool", "")
         limit = args.get("limit", 5)
-        try:
-            from skills.decision_journal import get_decision_journal
-            dj = get_decision_journal()
-            entries = dj.query(keyword=query, tool=tool, limit=limit)
-            if not entries:
-                return f"No decisions found matching '{query}'." if query else "Decision journal is empty."
-            parts = [f"Found {len(entries)} decision(s):"]
-            for e in entries:
-                summary = e.get("task_summary") or e.get("action", "unknown")
-                chosen = e.get("chosen_option", "")
-                quality = e.get("quality", "")
-                reasoning = e.get("reasoning", "")
-                line = f"- [{e.get('timestamp', '?')[:16]}] {summary[:80]}"
-                if chosen:
-                    line += f" → {chosen[:50]}"
-                if quality:
-                    line += f" [{quality}]"
-                if reasoning:
-                    line += f"\n  Reason: {reasoning[:100]}"
-                parts.append(line)
-            return "\n".join(parts)
-        except Exception as e:
-            return f"Error reading decision journal: {e}"
+
+        def _run():
+            try:
+                from skills.decision_journal import get_decision_journal
+                dj = get_decision_journal()
+                entries = dj.query(keyword=query, tool=tool, limit=limit)
+                if not entries:
+                    return f"No decisions found matching '{query}'." if query else "Decision journal is empty."
+                parts = [f"Found {len(entries)} decision(s):"]
+                for e in entries:
+                    summary = e.get("task_summary") or e.get("action", "unknown")
+                    chosen = e.get("chosen_option", "")
+                    quality = e.get("quality", "")
+                    reasoning = e.get("reasoning", "")
+                    line = f"- [{e.get('timestamp', '?')[:16]}] {summary[:80]}"
+                    if chosen:
+                        line += f" → {chosen[:50]}"
+                    if quality:
+                        line += f" [{quality}]"
+                    if reasoning:
+                        line += f"\n  Reason: {reasoning[:100]}"
+                    parts.append(line)
+                return "\n".join(parts)
+            except Exception as e:
+                return f"Error reading decision journal: {e}"
+
+        return await self._run_tool_with_timeout(_run)
 
     @register_tool("screen_watcher")
     async def _tool_screen_watcher(self, args):
@@ -4708,7 +4775,8 @@ class FridayLive:
         """Run multiple agents simultaneously via the multi-agent orchestrator."""
         if not self._multi_agent_orchestrator:
             return "Multi-agent orchestrator not available."
-        try:
+
+        async def _run():
             action = args.get("action", "run")
             orchestrator = self._multi_agent_orchestrator
 
@@ -4788,6 +4856,9 @@ class FridayLive:
             return (
                 "Multi-agent actions: run, run_team, list_teams, list_agents, stats"
             )
+
+        try:
+            return await _run()
         except Exception as e:
             return f"Multi-agent error: {e}"
 
@@ -4795,7 +4866,8 @@ class FridayLive:
     async def _tool_self_model_status(self, args):
         if not self._self_model or isinstance(self._self_model, _NullModule):
             return "Self-model not available."
-        try:
+
+        def _run():
             summary = self._self_model.get_summary()
             lines = [
                 f"Self-Model Status:",
@@ -4810,6 +4882,9 @@ class FridayLive:
                 f"  Milestones: {summary['growth']['total_milestones']}",
             ]
             return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Self-model error: {e}"
 
@@ -4817,7 +4892,8 @@ class FridayLive:
     async def _tool_self_audit(self, args):
         if not _brain_self_modifier_ok:
             return "Self-modifier not available."
-        try:
+
+        def _run():
             sm = get_self_modifier()
             action = args.get("action", "audit")
 
@@ -4893,7 +4969,7 @@ class FridayLive:
         if not self._dreaming or isinstance(self._dreaming, _NullModule):
             return "Dreaming system not available."
         try:
-            return self._dreaming.force_dream_cycle()
+            return await self._run_tool_with_timeout(self._dreaming.force_dream_cycle)
         except Exception as e:
             return f"Dream cycle error: {e}"
 
@@ -4902,7 +4978,8 @@ class FridayLive:
         if not self._curiosity or isinstance(self._curiosity, _NullModule):
             return "Curiosity module not available."
         act = args.get("action", "queue").lower()
-        try:
+
+        def _run():
             cm = self._curiosity
             if act == "explore":
                 top = cm.get_top_curiosity()
@@ -4919,6 +4996,9 @@ class FridayLive:
                     f"  {i+1}. {q['target']} (priority: {q['priority']:.0%}) — {q.get('reason', '')}"
                     for i, q in enumerate(queue[:5]))
                 return f"Curiosity Queue:\n{items}"
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Curiosity error: {e}"
 
@@ -4926,7 +5006,8 @@ class FridayLive:
     async def _tool_force_learning(self, args):
         if not self._active_inference or isinstance(self._active_inference, _NullModule):
             return "Active inference module not available."
-        try:
+
+        def _run():
             ai = self._active_inference
             stats = ai.get_stats()
             surprising = ai.get_surprising_events(3)
@@ -4945,6 +5026,9 @@ class FridayLive:
                 for s in surprising[:3]:
                     lines.append(f"    - {s.get('tool', '?')}: error={s.get('prediction_error', 0):.2f}")
             return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Learning cycle error: {e}"
 
@@ -4952,7 +5036,8 @@ class FridayLive:
     async def _tool_consciousness_state(self, args):
         if not self._self_awareness or isinstance(self._self_awareness, _NullModule):
             return "Self-awareness engine not available."
-        try:
+
+        def _run():
             sa = self._self_awareness
             action = args.get("action", "full").lower()
 
@@ -4990,6 +5075,9 @@ class FridayLive:
                 if self_k.get("limitations"):
                     lines.append(f"Known limitations: {len(self_k['limitations'])}")
                 return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Consciousness query error: {e}"
 
@@ -4997,7 +5085,8 @@ class FridayLive:
     async def _tool_self_narrative(self, args):
         if not self._self_awareness or isinstance(self._self_awareness, _NullModule):
             return "Self-awareness engine not available."
-        try:
+
+        def _run():
             sa = self._self_awareness
             action = args.get("action", "read").lower()
 
@@ -5017,6 +5106,9 @@ class FridayLive:
             else:  # read
                 max_entries = min(int(args.get("max_entries", 10)), 50)
                 return sa.narrative.get_narrative_summary(max_entries=max_entries)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Narrative error: {e}"
 
@@ -5024,7 +5116,8 @@ class FridayLive:
     async def _tool_procedural_memory(self, args):
         if not self._procedural_memory:
             return "Procedural memory not available."
-        try:
+
+        def _run():
             pm = self._procedural_memory
             action = args.get("action", "find").lower()
 
@@ -5056,6 +5149,9 @@ class FridayLive:
                         f"used {r['total_uses']}x: {steps_str}"
                     )
                 return "\n".join(lines)
+
+        try:
+            return await self._run_tool_with_timeout(_run)
         except Exception as e:
             return f"Procedural memory error: {e}"
 
@@ -5529,15 +5625,8 @@ class FridayLive:
                 await asyncio.sleep(30)
 
     async def run(self):
-        try:
-            api_key = _get_api_key()
-        except Exception as e:
-            self.ui.write_log(f"FATAL: API key error — {e}")
-            return
-
-        client = genai.Client(
-            api_key=api_key,
-            http_options={"api_version": "v1beta"})
+        from actions.resilient_llm import get_resilient_gemini
+        resilient_gemini = get_resilient_gemini()
         reconnect_delay = 1.0
         consecutive_failures = 0
 
@@ -5563,6 +5652,7 @@ class FridayLive:
                         ),
                     )
 
+                client = resilient_gemini.get_client()
                 session_cm = client.aio.live.connect(model=LIVE_MODEL, config=config)
                 try:
                     session = await asyncio.wait_for(

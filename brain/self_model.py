@@ -30,6 +30,7 @@ class SelfModel:
     """
 
     def __init__(self):
+        self._stop_event = threading.Event()
         self._lock = threading.RLock()
         self._data = self._empty_model()
         self._dirty = False
@@ -120,8 +121,8 @@ class SelfModel:
 
     # FIX-1: Background flush loop — saves dirty data every 60s
     def _flush_loop(self):
-        while True:
-            time.sleep(60)
+        while not self._stop_event.is_set():
+            self._stop_event.wait(60)
             self.flush()
 
     def _save_async(self):

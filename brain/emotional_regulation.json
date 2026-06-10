@@ -2,7 +2,7 @@
   "meta": {
     "version": 1,
     "created": "2026-05-11T21:04:44.052621",
-    "last_update": "2026-05-11T21:28:29.015226",
+    "last_update": "2026-06-10T20:49:36.768482",
     "total_markers": 1,
     "total_regulations": 0,
     "total_reappraisals": 2
@@ -29,17 +29,10 @@
       "arousal": 0.3,
       "emotion_label": "satisfaction",
       "importance": 0.8,
-      "created_at": "2026-05-11T21:28:29.003350"
+      "created_at": "2026-06-10T20:49:36.540358"
     }
   ],
-  "mood_history": [
-    {
-      "valence": -0.032,
-      "arousal": 0.157,
-      "label": "curiosity",
-      "timestamp": "2026-05-11T21:28:29.015205"
-    }
-  ],
+  "mood_history": [],
   "regulation_log": [],
   "strategy_effectiveness": {
     "neutral:acceptance": {
@@ -57,7 +50,7 @@
     "curiosity:situation_selection": {
       "emotion": "curiosity",
       "strategy": "situation_selection",
-      "uses": 8,
+      "uses": 13,
       "reported_effective": 0
     }
   },
@@ -65,6 +58,6 @@
     "valence": -0.032,
     "arousal": 0.157,
     "label": "curiosity",
-    "timestamp": "2026-05-11T21:28:29.015201"
+    "timestamp": "2026-06-10T20:49:36.540365"
   }
 }

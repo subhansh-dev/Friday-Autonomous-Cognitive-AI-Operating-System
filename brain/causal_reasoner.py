@@ -427,6 +427,7 @@ class CausalReasoner:
 
     def __init__(self):
         self._lock = threading.RLock()
+        self._stop_event = threading.Event()
         self.graph = CausalGraph()
         self.scm = StructuralCausalModel()
         self._intervention_log: List[dict] = []
@@ -475,8 +476,8 @@ class CausalReasoner:
 
     def _start_consolidation_thread(self):
         def _consolidate_loop():
-            while True:
-                time.sleep(600)  # Every 10 minutes
+            while not self._stop_event.is_set():
+                self._stop_event.wait(600)  # Every 10 minutes
                 try:
                     self._consolidate()
                 except Exception as e:
@@ -917,7 +918,8 @@ class CausalReasoner:
         except (FileNotFoundError, json.JSONDecodeError, KeyError):
             raise RuntimeError("API config unavailable")
 
-        client = genai.Client(api_key=api_key)
+        from actions.resilient_llm import get_resilient_gemini
+        resilient_gemini = get_resilient_gemini()
 
         prompt = (
             f"Explain this causal chain in clear, concise natural language.\n\n"
@@ -928,7 +930,7 @@ class CausalReasoner:
             f"Be specific about the mechanism."
         )
 
-        resp = client.models.generate_content(model=CAUSAL_MODEL, contents=prompt)
+        resp = resilient_gemini.generate_content(model=CAUSAL_MODEL, contents=prompt)
         return resp.text.strip()
 
     # ── Validation ─────────────────────────────────────────────────────
@@ -1059,6 +1061,10 @@ class CausalReasoner:
 
     # ── Prompt Formatting ──────────────────────────────────────────────
 
+    def stop(self):
+        self._stop_event.set()
+        self._save()
+
     def format_for_prompt(self, max_chars: int = 800) -> str:
         """Format causal knowledge for system prompt injection."""
         with self._lock:
@@ -1096,10 +1102,7 @@ class CausalReasoner:
         with self._lock:
             confidences = [e.confidence for e in self.graph.edges.values()]
             strengths = [e.strength for e in self.graph.edges.values()]
-
             return {
-                "total_nodes": len(self.graph.nodes),
-                "total_edges": len(self.graph.edges),
                 "total_equations": len(self.scm.equations),
                 "avg_confidence": round(
                     sum(confidences) / max(len(confidences), 1), 3),
@@ -1160,3 +1163,7 @@ if __name__ == "__main__":
     print(f"\nCounterfactual: {cf['explanation']}")
 
     print(f"\nPrompt format:\n{cr.format_for_prompt()}")
+
+    def stop(self):
+        self._stop_event.set()
+        self._save()

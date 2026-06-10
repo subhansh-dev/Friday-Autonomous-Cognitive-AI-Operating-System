@@ -17,6 +17,7 @@ from typing import Callable, Optional, Dict, Any, List
 
 from agent.planner       import create_plan, replan
 from agent.error_handler import analyze_error, generate_fix, ErrorDecision
+from actions.resilient_llm import get_resilient_gemini
 
 
 def get_base_dir() -> Path:
@@ -54,14 +55,14 @@ def _generate(model_name: str, prompt: str, system: str = "") -> str:
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=_get_api_key())
+    client = get_resilient_gemini()
 
     if system:
         config = types.GenerateContentConfig(system_instruction=system)
-        response = client.models.generate_content(
+        response = client.generate_content(
             model=model_name, contents=prompt, config=config)
     else:
-        response = client.models.generate_content(
+        response = client.generate_content(
             model=model_name, contents=prompt)
     return response.text
 

@@ -27,6 +27,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from actions.resilient_llm import get_resilient_gemini
 
 
 
@@ -135,52 +136,30 @@ class CodePlanner:
         self._plans: Dict[str, ExecutionPlan] = {}
         self._plan_history: List[dict] = []
         self._client = None
-        self._load()
-
-    def _get_client(self):
-        try:
-            from google import genai
-        except ImportError:
-            return None
-        if self._client is None:
-            try:
-                key = json.loads(API_CONFIG_PATH.read_text(encoding="utf-8"))
-                api_key = key.get("gemini_api_key", key.get("GOOGLE_API_KEY", ""))
-                self._client = genai.Client(api_key=api_key)
-            except Exception as e:
-                print(f"[CodePlanner] API client error: {e}")
-        return self._client
-
-    def _generate(self, prompt: str, system: str = "") -> str:
-        try:
-            from google.genai import types
-        except ImportError:
-            return ""
-        client = self._get_client()
-        if not client:
-            return ""
-        try:
-            config = types.GenerateContentConfig(
-                system_instruction=system if system else None,
-                max_output_tokens=2048,
-            )
-            response = client.models.generate_content(
-                model=PLANNER_MODEL,
-                contents=prompt,
-                config=config,
-            )
-            return response.text.strip()
-        except Exception as e:
-            print(f"[CodePlanner] Generation error: {e}")
-            return ""
-
     def _load(self):
+        if PLANNER_FILE.exists():
+            try:
+                data = json.loads(PLANNER_FILE.read_text(encoding="utf-8"))
+                for pid, pdata in data.items():
+                    plan = ExecutionPlan(pid, pdata["goal"], pdata["language"])
+                    plan.status = pdata["status"]
+                    plan.replan_count = pdata.get("replan_count", 0)
+                    self._plans[pid] = plan
+            except Exception:
+                pass
         if PLAN_HISTORY_FILE.exists():
             try:
                 data = json.loads(PLAN_HISTORY_FILE.read_text(encoding="utf-8"))
                 self._plan_history = data.get("history", [])
             except Exception:
                 pass
+
+        self._load()
+
+    def _get_client(self):
+        if self._client is None:
+            self._client = get_resilient_gemini()
+        return self._client
 
     def _save_history(self):
         with self._lock:

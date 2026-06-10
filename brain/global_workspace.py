@@ -394,6 +394,7 @@ class GlobalWorkspace:
         self._last_activity_time = time.time()
         self._event_count = 0
         self._running = True
+        self._stop_event = threading.Event()
 
         # Cold path thread
         self._cold_thread = threading.Thread(target=self._cold_path_loop, daemon=True)
@@ -561,10 +562,10 @@ class GlobalWorkspace:
                     last_growth = now
                     self._run_growth_phase()
 
-                time.sleep(30)  # Check every 30 seconds
+                self._stop_event.wait(30)  # Check every 30 seconds
             except Exception as e:
                 print(f"[GLOBAL_WORKSPACE] Cold path error: {e}", flush=True)
-                time.sleep(60)
+                self._stop_event.wait(60)
 
     def _run_deep_sleep(self):
         """Deep sleep: pattern detection and learning consolidation."""
@@ -617,7 +618,7 @@ class GlobalWorkspace:
         """Periodically flush event store to disk."""
         while self._running:
             try:
-                time.sleep(10)
+                self._stop_event.wait(10)
                 self._event_store.flush()
             except Exception:
                 pass

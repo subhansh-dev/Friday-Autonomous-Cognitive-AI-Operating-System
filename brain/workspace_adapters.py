@@ -99,8 +99,12 @@ class ActiveInferenceAdapter(WorkspaceParticipant):
                 tool = event.content.get("tool", "unknown")
                 success = event.content.get("success", False)
                 duration = event.content.get("duration_ms", 0)
-                # Predict first, then compute prediction error
-                if hasattr(self._ai, 'predict_outcome') and hasattr(self._ai, 'compute_prediction_error'):
+                context = str(event.content.get("args", ""))
+                # Use observe() to actually update the model
+                if hasattr(self._ai, 'observe'):
+                    self._ai.observe(tool, context, success, float(duration))
+                # Fallback to manual compute if observe doesn't exist
+                elif hasattr(self._ai, 'predict_outcome') and hasattr(self._ai, 'compute_prediction_error'):
                     prediction = self._ai.predict_outcome(tool)
                     self._ai.compute_prediction_error(tool, prediction, success, float(duration))
         except Exception:

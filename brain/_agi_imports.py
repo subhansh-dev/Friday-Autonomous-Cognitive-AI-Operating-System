@@ -148,16 +148,17 @@ def get_llm():
         provider = router.get_primary_provider()
 
         if provider == Provider.GEMINI and router.has_gemini_key():
-            from google import genai
-            api_key = router.get_gemini_key()
+            from google.genai import types
+            from actions.resilient_llm import get_resilient_gemini
             _, model_config = router.get_route("general")
-            client = genai.Client(api_key=api_key)
+            resilient_gemini = get_resilient_gemini()
 
             def _gemini_llm(prompt: str, max_tokens: int = 1024, temperature: float = 0.7) -> str:
-                response = client.models.generate_content(
+                config = types.GenerateContentConfig(max_output_tokens=max_tokens, temperature=temperature)
+                response = resilient_gemini.generate_content(
                     model=model_config.model_id,
                     contents=prompt,
-                    config={"max_output_tokens": max_tokens, "temperature": temperature},
+                    config=config,
                 )
                 return response.text if response and response.text else ""
 

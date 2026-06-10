@@ -336,6 +336,7 @@ class SelfNarrative:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._entries: List[dict] = []
         self._identity_snapshot: dict = {}
         self._load()
@@ -439,6 +440,7 @@ class TheoryOfMind:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._user_state: dict = {
             "mood": "neutral",           # inferred mood
             "energy": "normal",          # high/normal/low
@@ -614,6 +616,7 @@ class EmotionalSelfModel:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._emotions: Dict[str, float] = {e: 0.0 for e in Emotion.ALL}
         self._emotions[Emotion.CALM] = 0.5
         self._emotions[Emotion.CURIOSITY] = 0.3
@@ -773,6 +776,7 @@ class AutonomyTracker:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._decisions: deque = deque(maxlen=AUTONOMY_WINDOW)
         self._stats = {
             "total_decisions": 0,
@@ -893,6 +897,7 @@ class MetaCognition:
 
     def __init__(self):
         self._lock = threading.Lock()
+        self._stop_event = threading.Event()
         self._behavior_log: deque = deque(maxlen=200)
         self._pattern_cache: dict = {}
         self._cache_time = 0.0
@@ -1134,6 +1139,7 @@ class SelfAwarenessEngine:
     """
 
     def __init__(self):
+        self._stop_event = threading.Event()
         self._lock = threading.RLock()
         self._dirty = False
         self._last_save = time.time()
@@ -1415,8 +1421,8 @@ class SelfAwarenessEngine:
 
     def _save_loop(self):
         """Background save — flushes dirty state every 30 seconds."""
-        while True:
-            time.sleep(30)
+        while not self._stop_event.is_set():
+            self._stop_event.wait(30)
             if self._dirty:
                 try:
                     self._save_state()

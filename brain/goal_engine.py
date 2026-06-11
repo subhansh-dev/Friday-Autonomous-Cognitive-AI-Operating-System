@@ -499,8 +499,8 @@ class GoalEngine:
 
             config_path = BASE_DIR / "config" / "api_keys.json"
             api_key = json.loads(config_path.read_text()).get("gemini_api_key", "")
-            from google import genai
-            client = genai.Client(api_key=api_key)
+            from actions.resilient_llm import get_resilient_gemini
+            resilient_gemini = get_resilient_gemini()
 
             def _call():
                 cfg = types.GenerateContentConfig(
@@ -508,7 +508,7 @@ class GoalEngine:
                     "Respond only with valid JSON.",
                     max_output_tokens=2048,
                 )
-                response = client.models.generate_content(
+                response = resilient_gemini.generate_content(
                     model=DECOMPOSE_MODEL,
                     contents=prompt,
                     config=cfg,

@@ -32,6 +32,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
+from actions.resilient_llm import get_resilient_gemini
 
 BRAIN_DIR = Path(__file__).parent.resolve()
 REASONER_FILE = BRAIN_DIR / "neurosymbolic_state.json"
@@ -260,12 +261,12 @@ def _llm_generate(prompt: str, system: str = "") -> str:
         from google import genai
         from google.genai import types as genai_types
 
-        client = genai.Client(api_key=_get_api_key())
+        client = get_resilient_gemini()
         config = genai_types.GenerateContentConfig(
             system_instruction=system if system else None,
             max_output_tokens=4096,
         )
-        response = client.models.generate_content(
+        response = client.generate_content(
             model=REASONER_MODEL,
             contents=prompt,
             config=config,

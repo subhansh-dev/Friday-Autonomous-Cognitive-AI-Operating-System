@@ -557,15 +557,15 @@ def _get_api_key() -> str:
 
 def _llm_generate(prompt: str, system: str = "", max_tokens: int = 4096) -> str:
     try:
-        from google import genai
         from google.genai import types as genai_types
+        from actions.resilient_llm import get_resilient_gemini
 
-        client = genai.Client(api_key=_get_api_key())
+        resilient_gemini = get_resilient_gemini()
         config = genai_types.GenerateContentConfig(
             system_instruction=system if system else None,
             max_output_tokens=max_tokens,
         )
-        response = client.models.generate_content(
+        response = resilient_gemini.generate_content(
             model=REASONING_MODEL,
             contents=prompt,
             config=config,

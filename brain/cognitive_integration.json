@@ -2,27 +2,31 @@
   "meta": {
     "version": 1,
     "created": "2026-05-11T21:04:44.056697",
-    "last_update": "2026-05-11T21:28:29.014512",
-    "total_requests": 7,
+    "last_update": "2026-06-09T01:46:06.602069",
+    "total_requests": 8,
     "total_fast_path": 0,
-    "total_deliberative": 7
+    "total_deliberative": 8
   },
   "metrics": {
     "total_requests": 1,
     "fast_path_count": 0,
     "deliberative_count": 1,
     "avg_fast_ms": 0.0,
-    "avg_deliberative_ms": 0.6,
+    "avg_deliberative_ms": 2.6,
     "module_invocations": {
       "intuition": 1,
       "metacognitive": 1,
       "emotional": 1,
-      "competition": 1
+      "world_model": 1,
+      "neurosymbolic": 1
     },
     "module_failures": {
+      "competition": 1,
+      "causal": 1,
+      "analogy": 1,
       "creativity": 1
     },
-    "avg_confidence": 0.0
+    "avg_confidence": 0.634
   },
   "recent_traces": [
     {
@@ -420,6 +424,78 @@
       "request_hash": "4a8fccafc20d",
       "strategy_used": "default",
       "timestamp": "2026-05-11T21:28:29.013895"
+    },
+    {
+      "response": "Deliberative analysis of: How do I improve my productivity while working with AI agents?... | Evidence from: world_model(1.00), intuition_gut(0.00)",
+      "confidence": 0.634,
+      "modules_used": [
+        "intuition",
+        "metacognitive",
+        "emotional",
+        "world_model",
+        "neurosymbolic"
+      ],
+      "reasoning_trace": [
+        {
+          "module": "intuition",
+          "action": "recognize",
+          "result_summary": null,
+          "duration_ms": 0.08,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.599589"
+        },
+        {
+          "module": "metacognitive",
+          "action": "suggest_strategy",
+          "result_summary": "default",
+          "duration_ms": 0.02,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.599628"
+        },
+        {
+          "module": "emotional",
+          "action": "get_emotional_context",
+          "result_summary": "curiosity",
+          "duration_ms": 1.29,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.600902"
+        },
+        {
+          "module": "world_model",
+          "action": "simulate_outcome",
+          "result_summary": "{'predicted_success': 0.1, 'risk_score': 0.0, 'confidence': 1.0, 'steps_evaluated': 1, 'trajectory_summary': [{'step': 0, 'action': 'How do I improve ",
+          "duration_ms": 1.8,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.601407"
+        },
+        {
+          "module": "neurosymbolic",
+          "action": "verify_reasoning",
+          "result_summary": "{'consistent': True, 'satisfying_assignment': {}, 'conflicts': [], 'proposition_count': 1, 'timestamp': '2026-06-09T01:46:06.601440'}",
+          "duration_ms": 2.23,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.601838"
+        },
+        {
+          "module": "intuition",
+          "action": "generate_intuitive_judgment",
+          "result_summary": "no_intuition",
+          "duration_ms": 2.31,
+          "confidence": 0.0,
+          "timestamp": "2026-06-09T01:46:06.601922"
+        }
+      ],
+      "emotional_state": {
+        "valence": -0.032,
+        "arousal": 0.157,
+        "label": "curiosity",
+        "timestamp": "2026-06-09T01:46:06.346965"
+      },
+      "path": "deliberative",
+      "duration_ms": 2.58,
+      "request_hash": "04cede32292a",
+      "strategy_used": "default",
+      "timestamp": "2026-06-09T01:46:06.599478"
     }
   ]
 }

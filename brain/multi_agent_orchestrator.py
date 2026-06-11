@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from actions.resilient_llm import get_resilient_gemini
 
 
 # ── Constants ──────────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ def _get_api_client():
                 config_path = BASE_DIR / "config" / "api_keys.json"
                 api_key = json.loads(config_path.read_text()).get("gemini_api_key", "")
                 from google import genai
-                _api_client = genai.Client(api_key=api_key)
+                _api_client = get_resilient_gemini()
     return _api_client
 
 
@@ -312,7 +313,7 @@ class MultiAgentOrchestrator:
                     system_instruction=prompt,
                     max_output_tokens=8192,
                 )
-                response = client.models.generate_content(
+                response = client.generate_content(
                     model="gemini-2.5-flash",
                     contents=full_prompt,
                     config=cfg,

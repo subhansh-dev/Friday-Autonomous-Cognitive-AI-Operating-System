@@ -27,6 +27,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from actions.resilient_llm import get_resilient_gemini
 
 
 
@@ -135,13 +136,8 @@ class CodeReflector:
 
     def _get_client(self):
         if self._client is None:
-            try:
-                key = json.loads(API_CONFIG_PATH.read_text(encoding="utf-8"))
-                api_key = key.get("gemini_api_key", key.get("GOOGLE_API_KEY", ""))
-                from google import genai
-                self._client = genai.Client(api_key=api_key)
-            except Exception:
-                pass
+            self._client = get_resilient_gemini()
+        return self._client
         return self._client
 
     def _generate(self, prompt: str, system: str = "") -> str:
@@ -154,7 +150,7 @@ class CodeReflector:
                 system_instruction=system if system else None,
                 max_output_tokens=1536,
             )
-            response = client.models.generate_content(
+            response = client.generate_content(
                 model=REFLECTOR_MODEL,
                 contents=prompt,
                 config=config if system else None,

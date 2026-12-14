@@ -2964,6 +2964,7 @@ class FridayLive:
             timeout = min(int(args.get("timeout", 120)), 300)
             import asyncio as _aio
             start_wait = time.time()
+            status = queue.get_status(task_id)
             while time.time() - start_wait < timeout:
                 status = queue.get_status(task_id)
                 if not status:
@@ -2976,7 +2977,16 @@ class FridayLive:
                     else:
                         return f"Task was cancelled."
                 await _aio.sleep(2)
-            return f"Timeout after {timeout}s. Task is still {status.get('status', 'unknown')}."
+            # Final check after timeout
+            status = queue.get_status(task_id)
+            if status and status["status"] in ("completed", "failed", "cancelled"):
+                if status["status"] == "completed":
+                    return f"Task completed. Result: {status.get('result', 'No result.')}"
+                elif status["status"] == "failed":
+                    return f"Task failed: {status.get('error', 'Unknown error')}"
+                else:
+                    return f"Task was cancelled."
+            return f"Timeout after {timeout}s. Task is still {status.get('status', 'unknown') if status else 'unknown'}."
 
         else:  # start
             goal = args.get("goal", "")
@@ -2989,9 +2999,27 @@ class FridayLive:
             def _on_task_complete(task_id, result):
                 if self._procedural_memory and result:
                     try:
-                        # Extract steps from the completed task
-                        status = queue.get_status(task_id)
-                        if status and status.get("status") == "completed":
+                        # [IMPROVED] Extract actual steps from task state
+                        from agent.executor import TaskState
+                        state = TaskState.load(task_id)
+                        if state and state.completed_steps:
+                            steps = []
+                            for num in sorted(state.completed_steps):
+                                if num in state.step_results:
+                                    sr = state.step_results[num]
+                                    steps.append({
+                                        "tool": sr.tool,
+                                        "description": sr.description,
+                                        "output": sr.output[:200],
+                                    })
+                            if steps:
+                                self._procedural_memory.learn_procedure(
+                                    goal=goal,
+                                    steps=steps,
+                                    context={"task_id": task_id},
+                                )
+                        else:
+                            # Fallback: learn the goal-level procedure
                             self._procedural_memory.learn_procedure(
                                 goal=goal,
                                 steps=[{"tool": "agent_task", "description": goal[:100]}],

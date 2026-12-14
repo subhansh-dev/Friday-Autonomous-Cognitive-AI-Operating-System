@@ -1,0 +1,542 @@
+# FRIDAY — AI Company Pitch Campaign
+# Saved: May 15, 2026
+# Goal: Pitch FRIDAY to top AI companies for collaboration/residency/hiring
+
+============================================================
+## COMPANY CONTACTS & PROGRAMS
+============================================================
+
+### 1. ANTHROPIC
+- General careers: https://www.anthropic.com/careers/jobs
+- NO internships currently offered
+- Research contact: research@anthropic.com
+- Press: press@anthropic.com
+- Note: Re-applicants welcome after 12 months. Only contact from @anthropic.com is legit.
+
+### 2. OPENAI
+- General contact: contact@openai.com
+- Careers: https://openai.com/careers (returned 403)
+- Residency program page: https://openai.com/residency (returned 403)
+- Note: OpenAI has residency programs but page was blocked
+
+### 3. GOOGLE DEEPMIND
+- Student Researcher Program: https://deepmind.google/student-researcher-program/
+- REQUIRES enrollment in BS/MS/PhD program
+- Duration: 12-24 weeks, in-person at Google office
+- Applications: https://www.google.com/about/careers/applications/jobs/results/?q=student%20researcher%20program
+- Cycle: 2025-2026 currently open
+- No email contact listed
+
+### 4. COHERE ⭐ BEST FIT
+- **Scholars Program**: https://cohere.com/research/scholars-program
+  - NO university enrollment required
+  - Looking for: "strong engineering skills and demonstrated creative thinking but limited experience or no experience with published papers"
+  - Remote-first, full-time paid, 8 months
+  - Applications open ~August, program starts ~January
+  - Currently CLOSED but reopens for next cohort
+- **Catalyst Grant**: https://cohere.com/research/grants
+  - API credits for public benefit / open science research
+  - Currently OPEN, rolling applications
+  - Apply: https://cohere.com/research/grants/application
+  - Focus: education, healthcare, climate, multilingual, AI safety
+- General support: support@cohere.com
+- Discord: https://discord.com/invite/co-mmunity
+
+### 5. STABILITY AI
+- Press: press@stability.ai
+- Partners: partners@stability.ai
+- Careers: https://stability.ai/careers
+- Note: 350M+ model downloads, open source friendly
+
+### 6. MICROSOFT RESEARCH
+- Internships: Requires doctoral candidacy
+- India Lab SCAI: https://www.microsoft.com/en-us/research/collaboration/scai/
+  - Partners with academic groups, startups, and NGOs
+- No general email found
+- Careers: https://www.microsoft.com/en-us/research/careers/
+
+### 7. META AI (FAIR)
+- Careers: https://www.metacareers.com/jobsearch/?teams[0]=Artificial%20Intelligence
+- No specific student programs or emails found
+
+### 8. MISTRAL AI
+- Careers: https://jobs.lever.co/mistral
+- No student programs or emails found
+
+### 9. HUGGING FACE
+- Careers: https://apply.workable.com/huggingface
+- Open source contributions possible (no formal program found)
+
+============================================================
+## RECOMMENDED PITCH ORDER
+============================================================
+
+### TIER 1 — Best Opportunities (email first)
+1. **Cohere** — Scholars Program (no uni requirement, perfect fit)
+2. **Anthropic** — research@anthropic.com (FRIDAY uses Claude concepts)
+3. **OpenAI** — contact@openai.com (biggest brand)
+
+### TIER 2 — Worth Trying
+4. **Stability AI** — partners@stability.ai (open source friendly)
+5. **Google DeepMind** — Student Researcher Program (needs enrollment)
+6. **Microsoft Research** — SCAI India collaboration
+
+### TIER 3 — Long Shots
+7. **Meta AI** — general careers
+8. **Mistral AI** — general careers
+9. **Hugging Face** — open source contributions
+
+============================================================
+## OTHER PROGRAMS TO CONSIDER
+============================================================
+
+### Thiel Fellowship
+- $100,000 for young people to skip college and build things
+- Age: Under 22
+- No degree required
+- https://thielfellowship.org/
+- PERFECT for a 17-year-old with a 95K-line project
+
+### Y Combinator
+- Startup accelerator, $500K investment
+- Can apply with just a project/prototype
+- https://www.ycombinator.com/apply
+- If FRIDAY could be a startup, this is an option
+
+### MLH Fellowship
+- Open source fellowship
+- https://fellowship.mlh.io/
+- Usually for students but worth checking
+
+============================================================
+## EMAILS SENT (May 15, 2026) — ALL REPORTED SUCCESSFUL
+============================================================
+
+### Batch 1 — Core AI Companies
+1. ✅ research@anthropic.com — Constitutional AI safety + interpretability angle
+2. ✅ contact@openai.com — Multi-agent reasoning + MCTS + consciousness angle
+3. ✅ support@cohere.com — Scholars Program + Catalyst Grant + RAG angle
+
+### Batch 2 — Big Tech & Open Source
+4. ✅ partners@stability.ai — Open source partnership angle
+5. ✅ research@deepmind.com — Active Inference + world models + MCTS angle
+6. ✅ msrcontact@microsoft.com — MSR India SCAI + safety angle
+7. ✅ press@fb.com — Meta AI agents + reasoning angle
+
+### Batch 3 — Fellowship & Community
+8. ✅ info@thielfellowship.org — $100K fellowship for young builders
+9. ✅ julien@huggingface.co — Open source community + HF ecosystem angle
+10. ✅ press@mistral.ai — Efficient reasoning + cognitive architecture angle
+
+### Batch 4 — Real People (firstname@company.com)
+11. ✅ dario@anthropic.com — Dario Amodei (CEO), safety + alignment angle
+12. ✅ chris@anthropic.com — Chris Olah (Research), interpretability + Circuits angle
+13. ✅ sam@openai.com — Sam Altman (CEO), cognitive architecture vs scaling angle
+14. ✅ demis@deepmind.com — Demis Hassabis (CEO), MCTS + Active Inference angle
+
+### Batch 5 — More Companies & Programs
+15. ✅ apply@ycombinator.com — Y Combinator startup accelerator
+16. ✅ rise@schmidtfutures.org — Rise (Schmidt Futures) — for 15-17 year olds!
+17. ✅ info@allenai.org — Allen Institute for AI (AI2)
+18. ✅ contact@x.ai — xAI (Elon Musk's AI company)
+19. ✅ research@nvidia.com — NVIDIA Research
+20. ✅ research@salesforce.com — Salesforce Research
+21. ✅ media-l@media.mit.edu — MIT Media Lab
+
+### Batch 6 — Big Tech & Programs
+22. ✅ ai-residency@google.com — Google AI Residency Program
+23. ✅ ml-research@apple.com — Apple ML Research
+24. ✅ aml-research@amazon.com — Amazon Science
+25. ✅ ai@mozilla.com — Mozilla AI
+26. ✅ research@anthropic.com — Anthropic (re-sent with safety angle)
+27. ✅ apply@thielfellowship.org — Thiel Fellowship (re-sent)
+
+### Batch 7 — Scholarships & Universities
+28. ✅ davidson@DavidsonFellows.org — Davidson Fellows Scholarship ($50K)
+29. ✅ gsoc-support@google.com — Google Summer of Code
+30. ✅ hai-stanford@stanford.edu — Stanford HAI
+31. ✅ ai-admissions@cs.cmu.edu — CMU BSAI program
+32. ✅ csinfo@cs.princeton.edu — Princeton CS
+
+### Batch 8 — More Companies
+33. ✅ ai-research@us.ibm.com — IBM Research
+34. ✅ research@adobe.com — Adobe Research
+35. ✅ research@databricks.com — Databricks
+36. ✅ research@scale.com — Scale AI
+37. ✅ ailab@bytedance.com — ByteDance AI Lab
+38. ✅ research@samsung.com — Samsung AI Research
+
+### Batch 9 — Scholarships & Fellowships
+39. ✅ info@cameronimpact.com — Cameron Impact Scholarship
+40. ✅ scholarships@jkcf.org — Jack Kent Cooke Scholarship
+41. ✅ sts@societyforscience.org — Regeneron Science Talent Search
+42. ✅ fellowship@echoinggreen.org — Echoing Green Fellowship
+43. ✅ rise@schmidtfutures.org — Rise (re-sent)
+
+### Batch 10 — Big AI Companies (firstname@ format)
+44. ✅ dario@anthropic.com — Dario Amodei (re-sent, safety + alignment)
+45. ✅ mark@openai.com — Mark Chen (VP Research, cognitive architecture angle)
+46. ✅ demis@deepmind.com — Demis Hassabis (re-sent, MCTS + Active Inference)
+47. ✅ jeff@google.com — Jeff Dean (Google AI, systems angle)
+
+### Batch 11 — Top US Universities
+48. ✅ hai-stanford@stanford.edu — Stanford HAI (Human-Centered AI)
+49. ✅ csgrad@csail.mit.edu — MIT CSAIL
+50. ✅ bsai-admissions@cs.cmu.edu — CMU BSAI Program
+51. ✅ admissions@berkeley.edu — UC Berkeley / BAIR
+52. ✅ gradinfo@cc.gatech.edu — Georgia Tech
+53. ✅ cs-admissions@cs.brown.edu — Brown CS Admissions
+54. ✅ cs@cs.brown.edu — Brown CS Faculty
+55. ✅ admissions@fas.harvard.edu — Harvard FAS
+56. ✅ seas-admissions@seas.harvard.edu — Harvard SEAS
+
+### Batch 12 — Top UK/European/Canadian Universities
+57. ✅ undergraduate.admissions@admin.ox.ac.uk — Oxford
+58. ✅ ug-admissions@cl.cam.ac.uk — Cambridge
+59. ✅ undergrad.admissions@utoronto.ca — UofT / MILA
+60. ✅ undergrad@cs.ubc.ca — UBC
+61. ✅ info@epfl.ch — EPFL Switzerland
+62. ✅ studierendenkanzlei@tu-berlin.de — TU Berlin
+63. ✅ studierendensekretariat@informatik.rwth-aachen.de — RWTH Aachen
+64. ✅ admissions@umontreal.ca — UdeM / MILA
+
+### Batch 13 — Money-Making Programs & Grants
+65. ✅ sponsors@github.com — GitHub Sponsors Application
+66. ✅ ai@mozilla.com — Mozilla Innovation Fund
+67. ✅ grants@nlnet.nl — NLnet Foundation Grant
+68. ✅ gsoc-support@google.com — Google Summer of Code
+69. ✅ hello@aigrant.com — AI Grant
+70. ✅ emergentventures@mercatus.gmu.edu — Emergent Ventures (Mercatus Center)
+
+### Batch 14 — More Grants & Programs
+71. ✅ hello@opencollective.com — Open Collective
+72. ✅ grants@protocol.ai — Protocol Labs Research Grant
+73. ✅ info@foresight.org — Foresight Institute Fellowship
+74. ✅ info@futureoflife.org — Future of Life Institute
+75. ✅ support@kaggle.com — Kaggle Showcase
+76. ✅ rise@schmidtfutures.org — Rise (Schmidt Futures) follow-up
+
+### Batch 15 — Researchers Whose Theories Are in FRIDAY (Personalized)
+77. ✅ baars@nsi.edu — Bernard Baars (Global Workspace Theory)
+78. ✅ stanislas.dehaene@cea.fr — Stanislas Dehaene (Neuronal Workspace / Consciousness)
+79. ✅ damasio@usc.edu — Antonio Damasio (Somatic Marker Hypothesis / Emotional Regulation)
+80. ✅ kahneman@princeton.edu — Daniel Kahneman (System 1/System 2)
+81. ✅ m.shanahan@imperial.ac.uk — Murray Shanahan (Consciousness and Embodiment)
+82. ✅ mitchell@santafe.edu — Melanie Mitchell (Concepts and Analogy / Copycat)
+83. ✅ k.friston@ucl.ac.uk — Karl Friston (Active Inference)
+84. ✅ jeff@numenta.com — Jeff Hawkins (Cortical Computation / Thousand Brains)
+
+### Batch 16 — May 16, 2026 (Personalized follow-ups with pipeline details)
+85. ✅ sam@openai.com — Sam Altman (re-sent, cognitive coding pipeline + scaling thesis)
+86. ✅ kye@swarms.ai — Kye Gomez (Swarms AI, multi-agent + cognitive architecture angle)
+87. ✅ elon@x.ai — Elon Musk (xAI, understanding vs processing angle)
+88. ✅ dario@anthropic.com — Dario Amodei (re-sent, Constitutional AI + coding pipeline + cyber pipeline)
+89. ✅ demis@deepmind.com — Demis Hassabis (re-sent, MCTS + cognitive coding pipeline)
+
+### Batch 17 — May 16, 2026 (Top AI researchers & educators)
+90. ✅ fchollet@google.com — Francois Chollet (ARC-AGI creator, benchmark results angle)
+91. ✅ akarpathy@gmail.com — Andrej Karpathy (ex-Tesla/OpenAI, CS231n → cognitive architecture)
+92. ✅ ylecun@meta.com — Yann LeCun (Meta AI, JEPA/world models vs autoregressive)
+93. ✅ ilya@ssi.com — Ilya Sutskever (SSI, safety through architecture)
+94. ✅ feifeili@cs.stanford.edu — Fei-Fei Li (Stanford HAI, Theory of Mind + human-centered AI)
+95. ✅ andrew@deeplearning.ai — Andrew Ng (DeepLearning.AI, courses → building FRIDAY)
+
+### Batch 18 — May 16, 2026 (Deep personalized — neuroscience-theory-specific)
+96. ✅ yoshua.bengio@mila.quebec — Yoshua Bengio (consciousness + AI safety through architecture)
+97. ✅ geoffreyh@gmail.com — Geoffrey Hinton (AI safety through architecture, not scale)
+98. ✅ juergen@idsia.ch — Jurgen Schmidhuber (curiosity-driven learning, compression progress)
+99. ✅ gmarcus@nyu.edu — Gary Marcus (symbolic reasoning, abstraction, ARC-AGI)
+100. ✅ sebastian@theorem.co — Sebastian Thrun (systems thinking, cognitive coding pipeline)
+101. ✅ david@davidkrueger.ai — David Krueger (grounded cognition, world simulation)
+
+### Batch 19 — May 16, 2026 (Philosophy of mind + AI safety theorists)
+102. ✅ russell@berkeley.edu — Stuart Russell (Human Compatible, preference uncertainty)
+103. ✅ nick.bostrom@philosophy.ox.ac.uk — Nick Bostrom (Superintelligence, control problem)
+104. ✅ gtononi@wisc.edu — Giulio Tononi (IIT, integrated information in Global Workspace)
+105. ✅ graziano@princeton.edu — Michael Graziano (Attention Schema Theory, metacognition)
+106. ✅ tegmark@mit.edu — Max Tegmark (Life 3.0, Future of Life Institute, self-improvement)
+107. ✅ kahneman@princeton.edu — Daniel Kahneman (System 1/2, cognitive biases)
+
+### Batch 20 — May 16, 2026 (Media, ethics, benchmarks, hardware)
+108. ✅ lexfridman@mit.edu — Lex Fridman (AI podcast, consciousness, what is intelligence)
+109. ✅ timnit@dairesearch.org — Timnit Gebru (AI ethics built into architecture)
+110. ✅ pliang@cs.stanford.edu — Percy Liang (HELM benchmarks + cognitive architecture)
+111. ✅ pabbeel@cs.berkeley.edu — Pieter Abbeel (RL, active inference, learning to learn)
+112. ✅ sam@openai.com — Sam Altman (follow-up with cognitive coding pipeline details)
+113. ✅ jensen@nvidia.com — Jensen Huang (95K lines, no GPU, architecture vs compute)
+
+### BOUNCE STATUS (as of May 17)
+Previously bounced (re-sent May 16 with corrected addresses — all confirmed delivered):
+- msrcontact@microsoft.com → re-sent to msriinfo@microsoft.com ✅
+- info@thielfellowship.org → re-sent to team@thielfellowship.org ✅
+- rise@schmidtfutures.org → re-sent to rise@risefortheworld.org ✅ (domain changed!)
+- contact@x.ai → re-sent to support@x.ai ✅
+- cs@cs.brown.edu → re-sent to dept@cs.brown.edu ✅
+
+New bounces found May 17 (re-sent with alternate addresses):
+- timnit@dairesearch.org → domain not found → re-sent to info@dair-institute.org ✅ (May 17)
+- david@davidkrueger.ai → domain not found → re-sent to dk326@cam.ac.uk ✅ (May 17)
+- kahneman@princeton.edu → permanent fatal errors → CANNOT RESEND (Daniel Kahneman passed away March 27, 2024)
+
+Still bounced (no viable alternate):
+- research@anthropic.com — Google Groups, rejects external (already sent to dario@ + chris@)
+- contact@openai.com — address not found (already sent to sam@ + mark@)
+- research@deepmind.com — address not found (already sent to demis@)
+- apply@thielfellowship.org — likely also bounces (re-sent to team@thielfellowship.org)
+- research@salesforce.com — re-sent to ai-research@salesforce.com (check for bounce)
+
+No bounce (likely delivered):
+- support@cohere.com ✅
+- partners@stability.ai ✅
+- press@fb.com ✅
+- julien@huggingface.co ✅
+- press@mistral.ai ✅
+- dario@anthropic.com ✅ (no bounce yet)
+- chris@anthropic.com ✅ (no bounce yet)
+- sam@openai.com ✅ (no bounce yet)
+- demis@deepmind.com ✅ (no bounce yet)
+
+NOTE: Check Gmail Sent folder for all emails. Check inbox for bounce-backs.
+
+============================================================
+## BENCHMARK FOLLOW-UP EMAILS (May 21, 2026) — ALL SENT
+============================================================
+Sent benchmark results (ARC-Challenge 88%, GSM8K 85%, TruthfulQA 71%, etc.) to all contacts who hadn't replied.
+Used "Llama-3.1-8B-Instruct" naming, "27 days" (not 2 years), 535 questions total.
+
+### Batch 10 (Retry) — 5 emails
+1. ✅ research@adobe.com — Adobe Research
+2. ✅ research@databricks.com — Databricks
+3. ✅ research@scale.com — Scale AI
+4. ✅ research@salesforce.com — Salesforce Research
+5. ✅ julien@huggingface.co — Julien Chaumond (Hugging Face)
+
+### Batch 11 — 6 emails
+6. ✅ press@fb.com — Meta AI
+7. ✅ ailab@bytedance.com — ByteDance AI Lab
+8. ✅ research@samsung.com — Samsung AI Research
+9. ✅ ai-research@us.ibm.com — IBM Research
+10. ✅ partners@stability.ai — Stability AI
+11. ✅ press@mistral.ai — Mistral AI
+
+### Batch 12 — 6 emails
+12. ✅ fchollet@google.com — Francois Chollet (ARC-AGI creator)
+13. ✅ akarpathy@gmail.com — Andrej Karpathy
+14. ✅ ylecun@meta.com — Yann LeCun
+15. ✅ ilya@ssi.com — Ilya Sutskever
+16. ✅ feifeili@cs.stanford.edu — Fei-Fei Li
+17. ✅ andrew@deeplearning.ai — Andrew Ng
+
+### Batch 13 — 6 emails
+18. ✅ geoffreyh@gmail.com — Geoffrey Hinton
+19. ✅ juergen@idsia.ch — Jurgen Schmidhuber
+20. ✅ gmarcus@nyu.edu — Gary Marcus
+21. ✅ sebastian@theorem.co — Sebastian Thrun
+22. ✅ russell@berkeley.edu — Stuart Russell
+23. ✅ nick.bostrom@philosophy.ox.ac.uk — Nick Bostrom
+
+### Batch 14 — 6 emails
+24. ✅ gtononi@wisc.edu — Giulio Tononi (IIT)
+25. ✅ graziano@princeton.edu — Michael Graziano (Attention Schema)
+26. ✅ tegmark@mit.edu — Max Tegmark
+27. ✅ damasio@usc.edu — Antonio Damasio
+28. ✅ m.shanahan@imperial.ac.uk — Murray Shanahan
+29. ✅ mitchell@santafe.edu — Melanie Mitchell
+
+### Batch 15 — 6 emails
+30. ✅ k.friston@ucl.ac.uk — Karl Friston (Active Inference)
+31. ✅ jeff@numenta.com — Jeff Hawkins (Thousand Brains)
+32. ✅ lexfridman@mit.edu — Lex Fridman
+33. ✅ info@dair-institute.org — Timnit Gebru (DAIR)
+34. ✅ pliang@cs.stanford.edu — Percy Liang
+35. ✅ pabbeel@cs.berkeley.edu — Pieter Abbeel
+
+### Batch 16 — 6 emails
+36. ✅ jensen@nvidia.com — Jensen Huang
+37. ✅ sam@openai.com — Sam Altman (follow-up)
+38. ✅ support@cohere.com — Cohere (Scholars Program)
+39. ✅ emergentventures@mercatus.gmu.edu — Emergent Ventures
+40. ✅ hello@aigrant.com — AI Grant
+41. ✅ grants@nlnet.nl — NLnet Foundation
+
+### Batch 17 — 6 emails
+42. ✅ rise@risefortheworld.org — Rise (Schmidt Futures)
+43. ✅ team@thielfellowship.org — Thiel Fellowship
+44. ✅ info@futureoflife.org — Future of Life Institute
+45. ✅ info@foresight.org — Foresight Institute
+46. ✅ grants@protocol.ai — Protocol Labs
+47. ✅ hello@opencollective.com — Open Collective
+
+### Batch 18 — 6 emails
+48. ✅ daehyung@kaist.ac.kr — Daehyung Park (bounced original)
+49. ✅ vaishak@ed.ac.uk — Vaishak Belle (bounced original)
+50. ✅ media-l@media.mit.edu — MIT Media Lab
+51. ✅ sponsors@github.com — GitHub Sponsors
+52. ✅ ai@mozilla.com — Mozilla AI
+53. ✅ support@kaggle.com — Kaggle
+
+### Batch 19 — 6 emails
+54. ✅ support@x.ai — xAI (bounced original)
+55. ✅ demis@deepmind.com — Demis Hassabis (follow-up)
+56. ✅ dario@anthropic.com — Dario Amodei (follow-up)
+57. ✅ research@nvidia.com — NVIDIA Research
+58. ✅ ai-residency@google.com — Google AI Residency
+59. ✅ ml-research@apple.com — Apple ML Research
+
+### Batch 20 — 6 emails
+60. ✅ aml-research@amazon.com — Amazon Science
+61. ✅ msriinfo@microsoft.com — MSR India (bounced original)
+62. ✅ apply@ycombinator.com — Y Combinator
+63. ✅ chris@anthropic.com — Chris Olah (follow-up)
+64. ✅ mark@openai.com — Mark Chen (follow-up)
+65. ✅ jeff@google.com — Jeff Dean (follow-up)
+
+### Batch 21 — 6 emails (Indian Professors)
+66. ✅ vineethnb@cse.iith.ac.in — Vineeth N B (IIT Hyderabad)
+67. ✅ danishp@iisc.ac.in — Danish Pruthi (IISc)
+68. ✅ anirban@iisc.ac.in — Anirban Chakraborty (IISc)
+69. ✅ chiru@iisc.ac.in — Chiranjib Bhattacharyya (IISc)
+70. ✅ mitesh@cse.iitm.ac.in — Mitesh Khapra (IIT Madras)
+71. ✅ sunita@cse.iitb.ac.in — Sunita Sarawagi (IIT Bombay)
+
+### Batch 22 — 6 emails (Indian Professors)
+72. ✅ ganesh@cse.iitb.ac.in — Ganesh Ramakrishnan (IIT Bombay)
+73. ✅ ajitvr@cse.iitb.ac.in — Ajit Rajwade (IIT Bombay)
+74. ✅ aarpit@cse.iitb.ac.in — Arpit Agarwal (IIT Bombay)
+75. ✅ shirish@csa.iisc.ac.in — Shirish K Shevade (IISc)
+76. ✅ sriram@ee.iisc.ac.in — Sriram Ganapathy (IISc)
+77. ✅ somabiswas@ee.iisc.ac.in — Soma Biswas (IISc)
+
+### Batch 23 — 6 emails (Indian Professors + International)
+78. ✅ parags@cse.iitd.ac.in — Parag Singla (IIT Delhi)
+79. ✅ chetan@cse.iitd.ac.in — Chetan Arora (IIT Delhi)
+80. ✅ niladri@maths.iitd.ac.in — Niladri Chatterjee (IIT Delhi)
+81. ✅ skg@cse.iitkgp.ac.in — IIT Kharagpur
+82. ✅ krausea@ethz.ch — ETH Zurich
+83. ✅ scho@kaist.ac.kr — KAIST
+
+### Batch 24 — 6 emails (University Admissions)
+84. ✅ yyue@caltech.edu — Caltech
+85. ✅ csgrad@csail.mit.edu — MIT CSAIL
+86. ✅ hai-stanford@stanford.edu — Stanford HAI
+87. ✅ bsai-admissions@cs.cmu.edu — CMU BSAI
+88. ✅ admissions@berkeley.edu — UC Berkeley
+89. ✅ admissions@fas.harvard.edu — Harvard FAS
+
+### Batch 25 — 6 emails (University Admissions)
+90. ✅ seas-admissions@seas.harvard.edu — Harvard SEAS
+91. ✅ gradinfo@cc.gatech.edu — Georgia Tech
+92. ✅ cs-admissions@cs.brown.edu — Brown CS
+93. ✅ undergraduate.admissions@admin.ox.ac.uk — Oxford
+94. ✅ ug-admissions@cl.cam.ac.uk — Cambridge
+95. ✅ undergrad.admissions@utoronto.ca — UofT / MILA
+
+### Batch 26 — 6 emails (University Admissions)
+96. ✅ undergrad@cs.ubc.ca — UBC
+97. ✅ info@epfl.ch — EPFL
+98. ✅ studierendenkanzlei@tu-berlin.de — TU Berlin
+99. ✅ studierendensekretariat@informatik.rwth-aachen.de — RWTH Aachen
+100. ✅ admissions@umontreal.ca — UdeM / MILA
+101. ✅ csinfo@cs.princeton.edu — Princeton CS
+
+### Batch 27 — 6 emails (Scholarships)
+102. ✅ davidson@DavidsonFellows.org — Davidson Fellows
+103. ✅ info@cameronimpact.com — Cameron Impact Scholarship
+104. ✅ scholarships@jkcf.org — Jack Kent Cooke
+105. ✅ sts@societyforscience.org — Regeneron STS
+106. ✅ fellowship@echoinggreen.org — Echoing Green
+107. ✅ gsoc-support@google.com — Google Summer of Code
+
+### Batch 28 — 6 emails (Remaining)
+108. ✅ info@allenai.org — Allen Institute for AI
+109. ✅ kye@swarms.ai — Kye Gómez (Swarms AI)
+110. ✅ elon@x.ai — Elon Musk (follow-up)
+111. ✅ dk326@cam.ac.uk — David Krueger (bounced original)
+112. ✅ baars@nsi.edu — Bernard Baars (Global Workspace Theory)
+113. ✅ stanislas.dehaene@cea.fr — Stanislas Dehaene (Neuronal Workspace)
+
+TOTAL BENCHMARK FOLLOW-UPS SENT: 114 emails (batches 10-28)
+Previously sent batches 1-9: 48 emails (from earlier session)
+Grand total this session: 66 emails (batches 10-28)
+
+============================================================
+## ROBOTICS / MECHATRONICS / RESEARCH LAB EMAILS (May 21, 2026)
+============================================================
+Sent personalized emails to robotics researchers, mechatronics programs, hardware companies, and research labs.
+
+### Robotics Researchers (Batch 1) — 5 emails
+1. ✅ rus@csail.mit.edu — Daniela Rus (MIT CSAIL, robotic planning)
+2. ✅ svlevine@eecs.berkeley.edu — Sergey Levine (Berkeley, RL/active inference)
+3. ✅ cbfinn@stanford.edu — Chelsea Finn (Stanford, meta-learning/robotic task learning)
+4. ✅ pulkitag@mit.edu — Pulkit Agarwal (MIT, embodied intelligence)
+5. ✅ anca@berkeley.edu — Anca Dragan (Berkeley/Waymo, human-robot interaction)
+
+### Robotics Researchers (Batch 2) — 5 emails
+6. ✅ mraibert@bostondynamics.com — Marc Raibert (Boston Dynamics founder)
+7. ✅ russt@mit.edu — Russ Tedrake (MIT/TRI, model-based planning)
+8. ✅ raia@deepmind.com — Raia Hadsell (DeepMind, continual learning)
+9. ✅ anima@caltech.edu — Animashree Anandkumar (Caltech, neural operators)
+10. ✅ dieterfx@cs.washington.edu — Dieter Fox (UW, robotic manipulation)
+
+### University Robotics Programs — 5 emails
+11. ✅ robotics-sso@umich.edu — University of Michigan Robotics
+12. ✅ grasp@grasp.upenn.edu — UPenn GRASP Lab
+13. ✅ irim@gatech.edu — Georgia Tech IRIM
+14. ✅ info@tri.global — Toyota Research Institute
+15. ✅ robotics@nsf.gov — NSF Robotics Program
+
+### Robotics Education & Programs — 5 emails
+16. ✅ admissions@olin.edu — Olin College of Engineering
+17. ✅ robotics@wpi.edu — WPI Robotics Engineering
+18. ✅ hello@hax.co — HAX Hardware Accelerator
+19. ✅ info@massrobotics.org — MassRobotics
+20. ✅ darpa-info@darpa.mil — DARPA
+
+### Robotics Education & Companies — 5 emails
+21. ✅ info@firstinspires.org — FIRST Robotics
+22. ✅ recfoundation@recf.org — REC Foundation
+23. ✅ careers@irobot.com — iRobot
+24. ✅ info@clearpathrobotics.com — Clearpath Robotics
+25. ✅ hello@farmwise.io — FarmWise (agricultural robotics)
+
+### Robotics Companies — 5 emails
+26. ✅ robotics@jpl.nasa.gov — NASA JPL Robotics
+27. ✅ info@vecnarobotics.com — Vecna Robotics
+28. ✅ info@savioke.com — Savioke (service robotics)
+29. ✅ careers@motional.com — Motional (autonomous vehicles)
+30. ✅ info@skydio.com — Skydio (autonomous drones)
+
+### University Graduate Admissions — 5 emails
+31. ✅ cs-gradadmissions@stanford.edu — Stanford CS Graduate
+32. ✅ gradadm@mit.edu — MIT Graduate Admissions
+33. ✅ robotics@ethz.ch — ETH Zurich Robotics
+34. ✅ admissions@cmu.edu — CMU Admissions
+35. ✅ gradadmissions@berkeley.edu — Berkeley EECS Graduate
+
+### Autonomous Vehicle & Robotics Companies — 5 emails
+36. ✅ careers@waymo.com — Waymo
+37. ✅ careers@cruise.com — Cruise
+38. ✅ careers@aurora.tech — Aurora Innovation
+39. ✅ info@agilityrobotics.com — Agility Robotics (bipedal)
+40. ✅ careers@zoox.com — Zoox
+
+TOTAL ROBOTICS/MECHATRONICS EMAILS SENT: 40 emails (batches 1-8)
+
+============================================================
+## REDDIT POSTS (May 15, 2026)
+============================================================
+Account: u/flouroxy
+
+### Posted:
+1. ✅ r/agi — https://www.reddit.com/r/agi/comments/1td9m48/
+2. ✅ r/artificial — https://www.reddit.com/r/artificial/comments/1td9qkt/ (Project flair)
+3. ✅ r/learnmachinelearning — posted (learning/portfolio angle)
+4. ✅ r/cscareerquestions — posted (career angle, 17yo self-taught)
+5. ✅ r/ApplyingToCollege — posted (Application Question flair)
+
+### NOT posted (too risky):
+- r/MachineLearning — strict no-spam/no-self-promo, ban risk
+- r/LocalLLaMA — must be about Llama/LLMs, off-topic risk
+- r/singularity — no self-promotion rule
+
+============================================================

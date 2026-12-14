@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 executor.py — FRIDAY Autonomous Task Executor (v2)
 Takes a plan from the planner, executes steps with:
@@ -58,19 +58,22 @@ def _get_api_key() -> str:
 
 
 def _generate(model_name: str, prompt: str, system: str = "") -> str:
-    from google import genai
-    from google.genai import types
+    """Rate-limited Gemini call with caching and retry."""
+    from brain.rate_limiter import rate_limited_generate, pick_model
 
-    client = genai.Client(api_key=_get_api_key())
-
-    if system:
-        config = types.GenerateContentConfig(system_instruction=system)
-        response = client.models.generate_content(
-            model=model_name, contents=prompt, config=config)
-    else:
-        response = client.models.generate_content(
-            model=model_name, contents=prompt)
-    return response.text
+    # Route to appropriate model if the requested one is rate-limited
+    result = rate_limited_generate(
+        model=model_name, prompt=prompt, system=system, use_cache=True)
+    if result is None:
+        # Fallback to flash-lite if main model is exhausted
+        fallback = pick_model("summary")
+        if fallback != model_name:
+            print(f"[Executor] 🔄 Falling back to {fallback}")
+            result = rate_limited_generate(
+                model=fallback, prompt=prompt, system=system, use_cache=True)
+    if result is None:
+        raise RuntimeError("All models rate-limited. Please wait and retry.")
+    return result
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -398,7 +401,7 @@ def _run_generated_code(
     tmp_path = None
     try:
         code = _generate(
-            "gemini-2.5-flash",
+            "gemini-3.5-flash-lite",
             f"Write Python code to accomplish this task:\n\n{description}",
             system=system_prompt,
         )
@@ -463,7 +466,7 @@ def _run_generated_code(
 def _detect_language(text: str) -> str:
     try:
         result = _generate(
-            "gemini-2.5-flash-lite",
+            "gemini-3.5-flash-lite",
             f"What language is this text written in? "
             f"Reply with ONLY the language name in English "
             f"(e.g. Turkish, English, French).\n\n"
@@ -491,7 +494,7 @@ def _translate_to_goal_language(content: str, goal: str) -> str:
             f"- Output ONLY the translated text, nothing else\n\n"
             f"Text to translate:\n{content[:4000]}"
         )
-        translated = _generate("gemini-2.5-flash", prompt)
+        translated = _generate("gemini-3.5-flash-lite", prompt)
         print(f"[Executor] ✅ Translation done ({target_lang})")
         return translated.strip()
     except Exception as e:
@@ -971,7 +974,7 @@ class AgentExecutor:
             "Be direct and positive. Max 30 words."
         )
         try:
-            summary = _generate("gemini-2.5-flash-lite", prompt)
+            summary = _generate("gemini-3.5-flash-lite", prompt)
             summary = summary.strip()
             if not summary or len(summary) > 200:
                 summary = fallback

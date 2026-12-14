@@ -1,4 +1,4 @@
-"""
+﻿"""
 ai_pipeline.py — AI Pipeline for Friday
 
 Multi-step AI workflows: summarization, translation, sentiment analysis,
@@ -41,7 +41,7 @@ def _get_base_dir() -> Path:
 # ── [FIX-1] + [FIX-2] + [FIX-10] Cached client with configurable model ─────
 
 _client_instance = None
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def _get_api_key() -> str:

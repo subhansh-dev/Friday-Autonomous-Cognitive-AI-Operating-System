@@ -81,6 +81,12 @@ class CyberPipeline:
         # Phase 3: Cognitive Reasoning (chain building, verification, grading)
         self._phase_cognitive_reasoning(target, result)
 
+        # Phase 3b: Anti-Hallucination Verification
+        self._phase_verification(result)
+
+        # Phase 3c: Advanced Chain Discovery (ChainGraphEngine)
+        self._phase_chain_discovery(target, result)
+
         # Phase 4: Exploit Validation (if we have a URL)
         if target_url and scan_type == "full":
             self._phase_exploit_validation(target_url, result)

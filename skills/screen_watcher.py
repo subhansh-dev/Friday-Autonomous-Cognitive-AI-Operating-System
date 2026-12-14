@@ -323,7 +323,7 @@ class ScreenWatcher:
             image_part = gtypes.Part.from_bytes(data=frame_bytes, mime_type="image/jpeg")
 
             response = client.models.generate_content(
-                model="gemini-2.5-flash-lite",
+                model="gemini-3.5-flash-lite",
                 contents=[image_part, prompt],
                 config=gtypes.GenerateContentConfig(
                     max_output_tokens=300,

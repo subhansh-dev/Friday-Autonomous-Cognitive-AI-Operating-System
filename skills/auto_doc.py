@@ -37,7 +37,7 @@ def _generate(prompt: str, system: str = "") -> str:
         max_output_tokens=2048,
     )
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config=config,
     )

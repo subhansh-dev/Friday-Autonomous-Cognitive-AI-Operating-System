@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 causal_reasoner.py — FRIDAY Causal Reasoning Engine
 =====================================================
@@ -48,7 +48,7 @@ CONFIDENCE_DECAY = 0.98        # Edge confidence decays per consolidation cycle
 EDGE_STRENGTH_MIN = 0.05       # Below this, edge is pruned
 
 # LLM config (matches other brain/ modules)
-CAUSAL_MODEL = "gemini-2.5-flash"
+CAUSAL_MODEL = "gemini-3.5-flash-lite"
 
 
 def _timestamp() -> str:

@@ -72,10 +72,10 @@ def _get_api_key_and_model() -> tuple:
             model = "gpt-4o-mini"
         else:
             key = router.get_gemini_key()
-            model = "gemini-2.5-flash-lite"
+            model = "gemini-3.5-flash-lite"
         return key, model
     except Exception:
-        return "", "gemini-2.5-flash-lite"
+        return "", "gemini-3.5-flash-lite"
 
 
 def _generate(prompt: str, system: str = "") -> str:

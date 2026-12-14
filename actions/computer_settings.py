@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 import sys
 import time
@@ -25,7 +25,7 @@ _OS = platform.system()  # "Windows" | "Darwin" | "Linux"
 # [FIX-3] Cached config
 _config_cache: dict | None = None
 _client_instance = None
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def _get_base_dir() -> Path:

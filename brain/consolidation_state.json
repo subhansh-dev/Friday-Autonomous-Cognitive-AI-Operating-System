@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "version": 1,
+    "created": "2026-05-11T21:32:38.571200",
+    "last_update": "2026-05-11T21:32:38.571421",
+    "total_cycles": 0,
+    "total_consolidated": 0,
+    "total_compressed": 0,
+    "total_decayed": 0
+  },
+  "episodic_buffer": [],
+  "semantic_store": [],
+  "compression_log": []
+}

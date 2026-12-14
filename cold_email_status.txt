@@ -1,0 +1,130 @@
+# FRIDAY Cold Email Campaign Status
+# Saved: May 15, 2026
+# Purpose: Track professor emails, bounces, and next steps
+
+============================================================
+## EMAILS SENT & STATUS
+============================================================
+
+### CORRECTED EMAILS (Sent May 14, no bounces so far)
+1. danishp@iisc.ac.in — Danish Pruthi (IISc, NLP + Interpretability)
+2. anirban@iisc.ac.in — Anirban Chakraborty (IISc, Privacy-preserving DL)
+3. chiru@iisc.ac.in — Chiranjib Bhattacharyya (IISc, ML + Autonomous Systems)
+
+### ORIGINAL EMAILS (Sent May 14, status unknown — possible delivery issue)
+4. vineethnb@cse.iith.ac.in — Vineeth N B (IIT Hyderabad, Explainable AI) *** TOP PICK ***
+5. miteshk@cse.iitm.ac.in — Mitesh M. Khapra (IIT Madras, NLP / AI4Bharat)
+6. sunita@cse.iitb.ac.in — Sunita Sarawagi (IIT Bombay, ML + Data Mining)
+7. ganesh@cse.iitb.ac.in — Ganesh Ramakrishnan (IIT Bombay, NLP + Data-efficient ML)
+8. ajitvr@cse.iitb.ac.in — Ajit Rajwade (IIT Bombay, Computer Vision)
+9. aarpit@cse.iitb.ac.in — Arpit Agarwal (IIT Bombay, ML + Human-AI Interaction)
+10. shirish@csa.iisc.ac.in — Shirish K Shevade (IISc, ML + Deep Learning)
+11. sriram@ee.iisc.ac.in — Sriram Ganapathy (IISc, Signal Processing + ML)
+12. somabiswas@ee.iisc.ac.in — Soma Biswas (IISc, Computer Vision)
+13. parags@cse.iitd.ac.in — Parag Singla (IIT Delhi, ML + Social Network Analysis)
+14. chetan@cse.iitd.ac.in — Chetan Arora (IIT Delhi, Computer Vision)
+15. niladri@maths.iitd.ac.in — Niladri Chatterjee (IIT Delhi, AI)
+16. skg@cse.iitkgp.ac.in — IIT KGP professor
+17. krausea@ethz.ch — ETH Zurich professor
+18. scho@kaist.ac.kr — KAIST professor
+19. yyue@caltech.edu — Caltech professor
+20. ltk@csail.mit.edu — MIT professor
+
+### TEST EMAILS (Sent May 15)
+21. subhansh.dev@gmail.com — Self-test to verify delivery
+22. vineethnb@cse.iith.ac.in — Test email to IIT Hyderabad
+
+============================================================
+## BOUNCED EMAILS (7 total, all from May 14)
+============================================================
+1. daehyung.park@kaist.ac.kr — "550 Mailbox unavailable"
+2. v.subramanian@ed.ac.uk — "550 5.1.1 User unknown"
+3. amitabha@cse.iitk.ac.in — "550 5.1.1 No user at this address"
+4. anirbanc@cds.iisc.ac.in — "550 5.4.1 Access denied" (WRONG ADDRESS, corrected to anirban@iisc.ac.in)
+5. danish@cds.iisc.ac.in — "550 5.4.1 Access denied" (WRONG ADDRESS, corrected to danishp@iisc.ac.in)
+6. chiranjib@iisc.ac.in — "550 5.4.1 Access denied" (WRONG ADDRESS, corrected to chiru@iisc.ac.in)
+7. test@example.com — DNS Null MX (was a test)
+
+============================================================
+## KNOWN CORRECT ADDRESSES (Verified from faculty pages)
+============================================================
+- danishp@iisc.ac.in (NOT danish@cds.iisc.ac.in)
+- anirban@iisc.ac.in (NOT anirbanc@cds.iisc.ac.in)
+- chiru@iisc.ac.in (NOT chiranjib@iisc.ac.in)
+
+============================================================
+## RE-SENT BOUNCED EMAILS (May 15, 2026 — via Composio, all successful)
+============================================================
+1. amitabha@iitk.ac.in — Amitabha Mukerjee (IIT Kanpur, dropped cse. prefix) ✅ SENT
+2. d.park@kaist.ac.kr — Daehyung Park (KAIST, alternative format) ✅ SENT
+3. vbelle@ed.ac.uk — Vaishak Belle (Edinburgh, Reader in Logic & Learning — replacement for wrong v.subramanian) ✅ SENT
+
+NOTE: v.subramanian@ed.ac.uk was wrong person entirely — no "Subramanian" at Edinburgh Informatics.
+Vaishak Belle is the closest match (email starts with "v", AI/ML focus).
+
+## RE-SENT BOUNCED EMAILS (May 16, 2026 — via Composio, confirmed addresses)
+============================================================
+1. daehyung@kaist.ac.kr — Daehyung Park (KAIST, confirmed from personal site) ✅ SENT
+2. vaishak@ed.ac.uk — Vaishak Belle (Edinburgh, confirmed from vaishakbelle.org) ✅ SENT
+3. amitabha@cse.iitk.ac.in — SKIPPED (professor passed away, obituary on IITK site)
+
+============================================================
+## POSSIBLE DELIVERY ISSUE
+============================================================
+User reported on phone that ALL emails show "address not found" — not just the 7 bounced ones.
+However, Gmail inbox only shows 7 formal bounce-backs from mailer-daemon.
+The other 20+ emails show NO bounce-backs and are in the Sent folder.
+
+Possible causes:
+- Composio reports "successful: true" but Gmail silently fails to deliver
+- .ac.in / .ac.kr / .ch domains may have delivery issues from Gmail
+- Phone notification grouping making it look like all emails failed
+- Delayed bounces that haven't arrived yet
+
+ACTION NEEDED: User should manually send a test email from Gmail (not via Composio) to
+vineethnb@cse.iith.ac.in to see if it delivers. If manual email works but Composio doesn't,
+the issue is with Composio integration.
+
+============================================================
+## COLD EMAIL STRATEGY (for when delivery is fixed)
+============================================================
+
+### Priority Order (by fit with FRIDAY project):
+1. Vineeth N B — IIT Hyderabad (Explainable AI, top pick)
+2. Chiranjib Bhattacharyya — IISc Bangalore (ML + Autonomous Systems)
+3. Danish Pruthi — IISc Bangalore (NLP + Interpretability)
+4. Mitesh M. Khapra — IIT Madras (NLP, AI4Bharat)
+5. Sunita Sarawagi — IIT Bombay (ML + Graphical Models)
+6. Arpit Agarwal — IIT Bombay (Human-AI Interaction)
+7. Parag Singla — IIT Delhi (ML + AI)
+8. Chetan Arora — IIT Delhi (Computer Vision)
+9. Shirish K Shevade — IISc (ML + Deep Learning)
+10. Sriram Ganapathy — IISc (Signal Processing + ML)
+
+### Email Tips:
+- Lead with what you BUILT: "95K-line cognitive architecture" > "interested in AI"
+- Mention specific concepts from their work that connect to FRIDAY
+- Link GitHub: https://github.com/subhansh-dev/Friday-Autonomous-Cognitive-AI-Operating-System/
+- Be direct: "I'm 17, self-taught, and I built this"
+- Ask a specific question about their research
+
+============================================================
+## REDDIT POSTING (Pending)
+============================================================
+User also wanted to post on Reddit about FRIDAY. Account: u/flouroxy
+Not yet done — need to draft post and find relevant subreddits.
+Suggested subreddits: r/MachineLearning, r/artificial, r/agi, r/cscareerquestions
+
+============================================================
+## STUDY ABROAD INFO
+============================================================
+Full details saved in: C:\Users\Admin\friday\subhansh-ai-guide.md
+
+Key deadlines:
+- SAT: Register for Oct/Nov 2026
+- US applications: Oct-Nov 2026 for Fall 2027
+- Board improvement exams: Register ASAP
+- KAIST: Check deadlines
+- TU Munich: Studienkolleg option
+
+============================================================

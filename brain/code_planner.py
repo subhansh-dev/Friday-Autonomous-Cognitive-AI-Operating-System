@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 code_planner.py — FRIDAY Cognitive Code Planner
 =================================================
@@ -35,7 +35,7 @@ PLANNER_FILE = BRAIN_DIR / "code_plans.json"
 PLAN_HISTORY_FILE = BRAIN_DIR / "code_plan_history.json"
 
 API_CONFIG_PATH = BRAIN_DIR.parent / "config" / "api_keys.json"
-PLANNER_MODEL = "gemini-2.5-flash"
+PLANNER_MODEL = "gemini-3.5-flash-lite"
 
 # Active Inference parameters
 EFE_WEIGHTS = {

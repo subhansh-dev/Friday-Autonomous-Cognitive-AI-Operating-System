@@ -1,4 +1,4 @@
-import io
+﻿import io
 import json
 import os
 import re
@@ -442,7 +442,7 @@ def _focus_window(title: str) -> str:
 
 
 # [FIX-5] Cached client for screen_find
-GEMINI_VISION_MODEL = "gemini-2.5-flash"
+GEMINI_VISION_MODEL = "gemini-3.5-flash-lite"
 
 
 def _screen_find(description: str) -> tuple[int, int] | None:

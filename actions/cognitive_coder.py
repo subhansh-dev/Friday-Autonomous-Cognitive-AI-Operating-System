@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 cognitive_coder.py — FRIDAY Cognitive Coding Orchestrator
 ==========================================================
@@ -40,7 +40,7 @@ def _resolve_path(target: str) -> Path:
     from actions.resilience import normalize_path
     path, _err = normalize_path(target)
     return path
-COGNITIVE_MODEL = "gemini-2.5-flash"
+COGNITIVE_MODEL = "gemini-3.5-flash-lite"
 
 # Maximum iterations for the cognitive loop
 MAX_ITERATIONS = 5

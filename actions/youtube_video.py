@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 import sys
 import time
@@ -237,7 +237,7 @@ def _summarize_with_gemini(transcript: str, video_url: str) -> str:
 
     # [FIX-9] Timeout via request options
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=f"Please summarize this YouTube video transcript:\n\n{truncated}",
         config=config
     )

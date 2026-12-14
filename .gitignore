@@ -189,3 +189,6 @@ dist/
 build/
 *.egg-info/
 
+
+# API keys - never commit
+config/api_keys.json

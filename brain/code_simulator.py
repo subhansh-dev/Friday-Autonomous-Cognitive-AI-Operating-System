@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 code_simulator.py — FRIDAY Predictive Code Simulator
 ======================================================
@@ -35,7 +35,7 @@ ANOMALY_DB_FILE = BRAIN_DIR / "code_anomaly_db.json"
 SIMULATION_LOG_FILE = BRAIN_DIR / "code_sim_log.jsonl"
 
 API_CONFIG_PATH = BRAIN_DIR.parent / "config" / "api_keys.json"
-SIMULATOR_MODEL = "gemini-2.5-flash"
+SIMULATOR_MODEL = "gemini-3.5-flash-lite"
 
 # ── Known Bug Patterns (from expert programmer heuristics) ──────────────
 BUG_PATTERNS = {

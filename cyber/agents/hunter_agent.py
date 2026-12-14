@@ -1,6 +1,7 @@
 """
 Hunter Agent — Tests one attack surface per spawn. Finds vulnerabilities.
 Two modes: code_analysis (regex on source) and dynamic_scan (live target).
+Updated to use persistent WSL bridge for minimal latency.
 """
 import json
 import re
@@ -12,7 +13,7 @@ from .base_agent import BaseAgent, AgentRole, AgentResult
 # Cross-platform path + WSL tool routing
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
-from actions.resilience import normalize_path, to_wsl_path
+from actions.resilience import normalize_path
 
 CODE_EXTENSIONS = {".py", ".js", ".ts", ".jsx", ".tsx", ".go", ".rs",
                    ".java", ".php", ".rb", ".c", ".cpp", ".h", ".cs"}
@@ -72,6 +73,15 @@ VULN_PATTERNS = {
         (r"system_instruction.*request", "System instruction from request"),
     ],
 }
+
+
+def _get_bridge():
+    """Get the WSL bridge instance."""
+    try:
+        from cyber.wsl_bridge import get_wsl_bridge
+        return get_wsl_bridge()
+    except ImportError:
+        return None
 
 
 class HunterAgent(BaseAgent):
@@ -174,72 +184,41 @@ class HunterAgent(BaseAgent):
         return findings
 
     def _dynamic_scan(self, target: str, context: dict) -> List[dict]:
-        """Dynamic scanning: run tools against live target."""
+        """Dynamic scanning: run tools against live target via WSL bridge."""
         findings = []
-        surface = context.get("attack_surface", {})
-        endpoints = surface.get("endpoints", [target])
+        bridge = _get_bridge()
+
+        if not bridge:
+            self.record_decision(
+                decision="WSL bridge unavailable — skipping dynamic scan",
+                reasoning="Cannot run Kali tools without WSL bridge",
+                confidence=0.0,
+            )
+            return findings
 
         # Quick nuclei scan on primary target
-        nuclei_findings = self._run_nuclei(target)
+        nuclei_findings = self._run_nuclei(bridge, target)
         findings.extend(nuclei_findings)
 
         # FFUF on common paths
         if context.get("run_fuzz"):
-            fuzz_findings = self._run_ffuf(target)
+            fuzz_findings = self._run_ffuf(bridge, target)
             findings.extend(fuzz_findings)
 
         return findings
 
-    def _run_nuclei(self, target: str) -> List[dict]:
-        """Run nuclei scanner via WSL Kali."""
-        import subprocess
-        import shutil as _shutil
+    def _run_nuclei(self, bridge, target: str) -> List[dict]:
+        """Run nuclei scanner via WSL bridge."""
+        result = bridge.run_tool(
+            "nuclei",
+            f"-u {target} -severity low,medium,high,critical -silent -json",
+            timeout=180,
+            parse_json=False,  # nuclei outputs JSONL, not a single JSON
+        )
 
-        # Route through WSL — nuclei lives in Kali
-        wsl_exe = r"C:\Windows\System32\wsl.exe"
-        wsl_distro = "kali-linux"
-        cmd = f"nuclei -u {target} -severity low,medium,high,critical -silent -json 2>&1"
-
-        for exe in [wsl_exe, "wsl"]:
-            try:
-                r = subprocess.run(
-                    [exe, "-d", wsl_distro, "--", "bash", "-c", cmd],
-                    capture_output=True, text=True, timeout=180,
-                    creationflags=0x08000000 if sys.platform == "win32" else 0,  # CREATE_NO_WINDOW
-                )
-                findings = []
-                for line in (r.stdout or "").strip().split("\n"):
-                    if not line.strip():
-                        continue
-                    try:
-                        data = json.loads(line)
-                        findings.append({
-                            "agent": "HUNTER",
-                            "vuln_class": data.get("info", {}).get("name", "Unknown"),
-                            "finding_id": f"nuclei_{data.get('template-id', 'unknown')}",
-                            "file_path": data.get("matched-at", target),
-                            "confidence": "confirmed",
-                            "cvss_score": float(data.get("info", {}).get("severity", "medium") == "high") * 7 + 5,
-                            "summary": f"Nuclei: {data.get('info', {}).get('name', 'Unknown')} at {data.get('matched-at', '')}",
-                            "detail": json.dumps(data.get("info", {}))[:500],
-                            "target": target,
-                        })
-                    except json.JSONDecodeError:
-                        continue
-                return findings
-            except FileNotFoundError:
-                continue
-            except subprocess.TimeoutExpired:
-                return []
-
-        # Fallback: try running nuclei directly (Linux native)
-        try:
-            r = subprocess.run(
-                ["nuclei", "-u", target, "-severity", "low,medium,high,critical", "-silent", "-json"],
-                capture_output=True, text=True, timeout=180,
-            )
-            findings = []
-            for line in r.stdout.strip().split("\n"):
+        findings = []
+        if result.ok:
+            for line in result.stdout.strip().split("\n"):
                 if not line.strip():
                     continue
                 try:
@@ -257,74 +236,35 @@ class HunterAgent(BaseAgent):
                     })
                 except json.JSONDecodeError:
                     continue
-            return findings
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            return []
+        return findings
 
-    def _run_ffuf(self, target: str) -> List[dict]:
-        """Run ffuf directory fuzzing via WSL Kali."""
-        import subprocess
-
+    def _run_ffuf(self, bridge, target: str) -> List[dict]:
+        """Run ffuf directory fuzzing via WSL bridge."""
         wordlist = "/usr/share/wordlists/dirb/common.txt"
-        cmd = (
-            f"ffuf -u {target}/FUZZ -w {wordlist} "
-            f"-mc 200,301,302,403 -t 30 -o /dev/stdout -of json 2>&1"
+        result = bridge.run_tool(
+            "ffuf",
+            f"-u {target}/FUZZ -w {wordlist} "
+            f"-mc 200,301,302,403 -t 30 -o /dev/stdout -of json",
+            timeout=180,
+            parse_json=False,
         )
 
-        wsl_exe = r"C:\Windows\System32\wsl.exe"
-        wsl_distro = "kali-linux"
-
-        for exe in [wsl_exe, "wsl"]:
+        findings = []
+        if result.ok:
             try:
-                r = subprocess.run(
-                    [exe, "-d", wsl_distro, "--", "bash", "-c", cmd],
-                    capture_output=True, text=True, timeout=180,
-                    creationflags=0x08000000 if sys.platform == "win32" else 0,
-                )
-                findings = []
-                try:
-                    data = json.loads(r.stdout)
-                    for result in data.get("results", [])[:20]:
-                        findings.append({
-                            "agent": "HUNTER",
-                            "vuln_class": "Directory Discovery",
-                            "finding_id": f"ffuf_{result.get('input', {}).get('FUZZ', '')}",
-                            "file_path": result.get("url", target),
-                            "confidence": "confirmed",
-                            "cvss_score": 2.0,
-                            "summary": f"Directory found: {result.get('url', '')} ({result.get('status', '')})",
-                            "detail": f"Length: {result.get('length', '')}, Words: {result.get('words', '')}",
-                            "target": target,
-                        })
-                except json.JSONDecodeError:
-                    pass
-                return findings
-            except FileNotFoundError:
-                continue
-            except subprocess.TimeoutExpired:
-                return []
-
-        # Fallback: direct execution (Linux native)
-        try:
-            r = subprocess.run(
-                ["ffuf", "-u", f"{target}/FUZZ", "-w", wordlist,
-                 "-mc", "200,301,302,403", "-t", "30", "-o", "/dev/stdout", "-of", "json"],
-                capture_output=True, text=True, timeout=180,
-            )
-            findings = []
-            data = json.loads(r.stdout)
-            for result in data.get("results", [])[:20]:
-                findings.append({
-                    "agent": "HUNTER",
-                    "vuln_class": "Directory Discovery",
-                    "finding_id": f"ffuf_{result.get('input', {}).get('FUZZ', '')}",
-                    "file_path": result.get("url", target),
-                    "confidence": "confirmed",
-                    "cvss_score": 2.0,
-                    "summary": f"Directory found: {result.get('url', '')} ({result.get('status', '')})",
-                    "detail": f"Length: {result.get('length', '')}, Words: {result.get('words', '')}",
-                    "target": target,
-                })
-            return findings
-        except (FileNotFoundError, subprocess.TimeoutExpired, json.JSONDecodeError):
-            return []
+                data = json.loads(result.stdout)
+                for r in data.get("results", [])[:20]:
+                    findings.append({
+                        "agent": "HUNTER",
+                        "vuln_class": "Directory Discovery",
+                        "finding_id": f"ffuf_{r.get('input', {}).get('FUZZ', '')}",
+                        "file_path": r.get("url", target),
+                        "confidence": "confirmed",
+                        "cvss_score": 2.0,
+                        "summary": f"Directory found: {r.get('url', '')} ({r.get('status', '')})",
+                        "detail": f"Length: {r.get('length', '')}, Words: {r.get('words', '')}",
+                        "target": target,
+                    })
+            except json.JSONDecodeError:
+                pass
+        return findings

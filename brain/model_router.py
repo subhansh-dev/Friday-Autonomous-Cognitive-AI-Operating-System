@@ -1,4 +1,4 @@
-"""
+﻿"""
 brain/model_router.py — Cross-Model Intelligent Routing
 Routes tasks to the best model based on content analysis.
 Supports Gemini (primary) and OpenAI (secondary) providers.
@@ -188,12 +188,12 @@ class ModelRouter:
                 ),
                 TaskType.QUICK: ModelConfig(
                     provider="gemini",
-                    model_id=routing.get("quick", "gemini-2.5-flash-lite"),
+                    model_id=routing.get("quick", "gemini-3.5-flash-lite"),
                     task_type=TaskType.QUICK,
                 ),
                 TaskType.GENERAL: ModelConfig(
                     provider="gemini",
-                    model_id=routing.get("quick", "gemini-2.5-flash-lite"),
+                    model_id=routing.get("quick", "gemini-3.5-flash-lite"),
                     task_type=TaskType.GENERAL,
                 ),
             }

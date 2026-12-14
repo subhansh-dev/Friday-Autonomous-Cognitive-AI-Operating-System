@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 planner.py — FRIDAY Autonomous Task Planner
 Breaks user goals into step-by-step plans using Gemini.
@@ -218,19 +218,14 @@ def _get_api_key() -> str:
 
 
 def _generate(model_name: str, prompt: str, system: str = "") -> str:
-    from google import genai
-    from google.genai import types
+    """Rate-limited Gemini call with caching and retry."""
+    from brain.rate_limiter import rate_limited_generate
 
-    client = genai.Client(api_key=_get_api_key())
-
-    if system:
-        config = types.GenerateContentConfig(system_instruction=system)
-        response = client.models.generate_content(
-            model=model_name, contents=prompt, config=config)
-    else:
-        response = client.models.generate_content(
-            model=model_name, contents=prompt)
-    return response.text
+    result = rate_limited_generate(
+        model=model_name, prompt=prompt, system=system, use_cache=True)
+    if result is None:
+        raise RuntimeError("All models rate-limited. Please wait and retry.")
+    return result
 
 
 # ── Validation helpers ────────────────────────────────────────────────
@@ -357,7 +352,7 @@ def create_plan(goal: str, context: str = "") -> dict:
         user_input += f"\n\nContext: {context}"
 
     try:
-        text = _generate("gemini-2.5-flash-lite", user_input,
+        text = _generate("gemini-3.5-flash-lite", user_input,
                          system=PLANNER_PROMPT)
         text = text.strip()
         text = re.sub(r"```(?:json)?\s*", "", text).strip().rstrip("`").strip()
@@ -441,7 +436,7 @@ def replan(
     prompt = _inject_time_context(prompt)
 
     try:
-        text = _generate("gemini-2.5-flash", prompt, system=PLANNER_PROMPT)
+        text = _generate("gemini-3.5-flash-lite", prompt, system=PLANNER_PROMPT)
         text = text.strip()
         text = re.sub(r"```(?:json)?\s*", "", text).strip().rstrip("`").strip()
 

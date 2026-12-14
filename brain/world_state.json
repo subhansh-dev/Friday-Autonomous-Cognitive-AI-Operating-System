@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "version": 1,
+    "created": "2026-05-11T21:32:38.580865",
+    "last_update": "2026-05-11T21:32:38.581062",
+    "total_events_ingested": 0,
+    "total_predictions": 0,
+    "total_counterfactuals": 0
+  },
+  "events": {},
+  "trends": {},
+  "user_interests": {},
+  "domain_activity": {},
+  "prediction_history": []
+}

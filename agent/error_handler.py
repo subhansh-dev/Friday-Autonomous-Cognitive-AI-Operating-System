@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 error_handler.py — FRIDAY Autonomous Error Recovery
 Analyzes task failures and decides retry/skip/replan/abort.
@@ -80,24 +80,14 @@ def _get_api_key() -> str:
 
 
 def _generate(model_name: str, prompt: str, system: str = "") -> str:
-    from google import genai
-    from google.genai import types
+    """Rate-limited Gemini call with caching and retry."""
+    from brain.rate_limiter import rate_limited_generate
 
-    client = genai.Client(api_key=_get_api_key())
-
-    if system:
-        config = types.GenerateContentConfig(system_instruction=system)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=config,
-        )
-    else:
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-        )
-    return response.text
+    result = rate_limited_generate(
+        model=model_name, prompt=prompt, system=system, use_cache=True)
+    if result is None:
+        raise RuntimeError("All models rate-limited. Please wait and retry.")
+    return result
 
 
 def analyze_error(
@@ -129,7 +119,7 @@ Error:
 Attempt number: {attempt}"""
 
     try:
-        text = _generate("gemini-2.5-flash-lite", prompt,
+        text = _generate("gemini-3.5-flash-lite", prompt,
                          system=ERROR_ANALYST_PROMPT)
         text = text.strip()
         text = re.sub(r"```(?:json)?\s*", "", text).strip().rstrip("`").strip()
@@ -207,7 +197,7 @@ Keep it under 100 lines. Do NOT use dangerous operations
 (os.system, subprocess with shell=True, eval, exec on user input)."""
 
     try:
-        code = _generate("gemini-2.5-flash", prompt)
+        code = _generate("gemini-3.5-flash-lite", prompt)
         code = code.strip()
         code = re.sub(r"```(?:python)?\s*", "", code).strip().rstrip("`").strip()
 

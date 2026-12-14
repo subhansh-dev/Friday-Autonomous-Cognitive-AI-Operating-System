@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 neurosymbolic_reasoner.py — FRIDAY Neurosymbolic Reasoning Layer
 =================================================================
@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 BRAIN_DIR = Path(__file__).parent.resolve()
 REASONER_FILE = BRAIN_DIR / "neurosymbolic_state.json"
 API_CONFIG_PATH = BRAIN_DIR.parent / "config" / "api_keys.json"
-REASONER_MODEL = "gemini-2.5-flash"
+REASONER_MODEL = "gemini-3.5-flash-lite"
 
 
 # ── Propositional Logic Engine (from scratch, no heavy deps) ─────────────

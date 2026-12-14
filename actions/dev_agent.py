@@ -1,4 +1,4 @@
-import subprocess
+﻿import subprocess
 import sys
 import json
 import re
@@ -16,8 +16,8 @@ BASE_DIR         = get_base_dir()
 API_CONFIG_PATH  = BASE_DIR / "config" / "api_keys.json"
 PROJECTS_DIR     = Path.home() / "Desktop" / "FridayProjects"
 MAX_FIX_ATTEMPTS = 5
-MODEL_PLANNER    = "gemini-2.5-flash"
-MODEL_WRITER     = "gemini-2.5-flash"
+MODEL_PLANNER    = "gemini-3.5-flash-lite"
+MODEL_WRITER     = "gemini-3.5-flash-lite"
 
 # [FIX-10] Known module → pip package aliases
 _PACKAGE_ALIASES = {

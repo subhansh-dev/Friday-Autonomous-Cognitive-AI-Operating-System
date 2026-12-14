@@ -1,0 +1,1013 @@
+{
+  "procedures": [
+    {
+      "proc_id": "proc_4a4028bc",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-10T13:03:00.578154",
+      "last_used": "2026-05-10T13:03:00.579056",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_a3690461",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-10T13:03:42.318130",
+      "last_used": "2026-05-10T13:03:42.318174",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_aa125df9",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-17T01:18:26.300094",
+      "last_used": "2026-05-17T01:18:26.300101",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_9e156f76",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T13:42:31.938609",
+      "last_used": "2026-05-20T13:42:31.938617",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_8f43d765",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T13:52:44.253746",
+      "last_used": "2026-05-20T13:52:44.254122",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_b5758f4f",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T14:28:44.366850",
+      "last_used": "2026-05-20T14:28:44.366883",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_ba18ee70",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T15:45:06.103581",
+      "last_used": "2026-05-20T15:45:06.103588",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_880cef3e",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T15:46:48.937060",
+      "last_used": "2026-05-20T15:46:48.937084",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_4e06b25a",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T15:49:03.579598",
+      "last_used": "2026-05-20T15:49:03.579710",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_aaea9cb2",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:27:32.777762",
+      "last_used": "2026-05-20T16:27:32.779338",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_523e0687",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:33:21.772975",
+      "last_used": "2026-05-20T16:33:21.772982",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_cec6a51e",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:36:05.819675",
+      "last_used": "2026-05-20T16:36:05.820436",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_1c97b31a",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:39:15.321525",
+      "last_used": "2026-05-20T16:39:15.322662",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_17fd04d1",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:41:19.102242",
+      "last_used": "2026-05-20T16:41:19.102252",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_83658cc9",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:43:04.315902",
+      "last_used": "2026-05-20T16:43:04.315916",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_f0f02efa",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:45:34.438744",
+      "last_used": "2026-05-20T16:45:34.439760",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_767e6965",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T16:51:29.046095",
+      "last_used": "2026-05-20T16:51:29.046099",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_16070cbc",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:07:26.376143",
+      "last_used": "2026-05-20T17:07:26.376150",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_049dd446",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:12:56.933497",
+      "last_used": "2026-05-20T17:12:56.933506",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_3c81f5f0",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:28:11.126552",
+      "last_used": "2026-05-20T17:28:11.126557",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_6f30001a",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:32:24.475587",
+      "last_used": "2026-05-20T17:32:24.475591",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_769025d1",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:34:48.248016",
+      "last_used": "2026-05-20T17:34:48.248966",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_b2f852a0",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:36:58.031061",
+      "last_used": "2026-05-20T17:36:58.031076",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_0ef7407c",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:39:35.330275",
+      "last_used": "2026-05-20T17:39:35.330294",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_205631af",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:44:00.130661",
+      "last_used": "2026-05-20T17:44:00.130672",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_e006db65",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:47:04.425065",
+      "last_used": "2026-05-20T17:47:04.425072",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_92b9a1db",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:49:28.416336",
+      "last_used": "2026-05-20T17:49:28.416353",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_40c8465b",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:52:31.537890",
+      "last_used": "2026-05-20T17:52:31.537912",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_9685bf42",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T17:59:24.648724",
+      "last_used": "2026-05-20T17:59:24.648728",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_78ba7be9",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T18:02:01.423147",
+      "last_used": "2026-05-20T18:02:01.423599",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_ccfa4f42",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T18:05:46.320669",
+      "last_used": "2026-05-20T18:05:46.321153",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_3febc337",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T18:13:47.648005",
+      "last_used": "2026-05-20T18:13:47.648043",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_92bdcbf2",
+      "goal_pattern": "fix unknown error",
+      "steps": [
+        {
+          "tool": "code_simulator",
+          "description": "detect anomalies"
+        },
+        {
+          "tool": "code_reflector",
+          "description": "analyze root cause"
+        },
+        {
+          "tool": "code_helper",
+          "description": "apply fix"
+        },
+        {
+          "tool": "code_helper",
+          "description": "verify fix"
+        }
+      ],
+      "context": {
+        "error_type": "unknown"
+      },
+      "created": "2026-05-20T18:59:43.814943",
+      "last_used": "2026-05-20T18:59:43.814957",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    },
+    {
+      "proc_id": "proc_6a3f7839",
+      "goal_pattern": "perform full phase cyber run (reconnaissance, vulnerability scanning, exploitation, reporting)",
+      "steps": [
+        {
+          "tool": "agent_task",
+          "description": "Perform a full Phase 3 cyber run (reconnaissance, vulnerability scanning, exploitation, and reportin"
+        }
+      ],
+      "context": {
+        "task_id": "20856bdd"
+      },
+      "created": "2026-09-15T14:20:39.760543",
+      "last_used": "2026-09-15T14:20:39.760560",
+      "success_count": 1,
+      "failure_count": 0,
+      "total_count": 1
+    }
+  ],
+  "updated": "2026-09-15T14:20:39.761521"
+}

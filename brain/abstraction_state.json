@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "version": 1,
+    "created": "2026-05-11T21:32:38.579345",
+    "last_update": "2026-05-11T21:32:38.579640",
+    "total_analogies": 0,
+    "total_causal_chains": 0,
+    "total_insights": 0,
+    "total_transfers": 0,
+    "total_counterfactuals": 0,
+    "total_first_principles": 0
+  },
+  "domains": {},
+  "analogies": [],
+  "causal_links": [],
+  "patterns": [],
+  "insights": [],
+  "transfers": [],
+  "counterfactuals": [],
+  "first_principles": []
+}

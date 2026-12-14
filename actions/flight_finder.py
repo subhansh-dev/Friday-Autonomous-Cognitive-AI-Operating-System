@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 import subprocess
 import sys
@@ -27,8 +27,8 @@ API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
 # [FIX-4] Cached config + client
 _config_cache: dict | None = None
 _client_instance = None
-GEMINI_MODEL = "gemini-2.5-flash"
-GEMINI_LITE  = "gemini-2.5-flash-lite"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_LITE  = "gemini-3.5-flash-lite"
 
 
 def _load_config() -> dict:

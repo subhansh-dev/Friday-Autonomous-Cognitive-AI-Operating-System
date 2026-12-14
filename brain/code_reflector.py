@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 code_reflector.py — FRIDAY Cognitive Code Reflector
 ====================================================
@@ -35,7 +35,7 @@ REFLECTION_DB_FILE = BRAIN_DIR / "code_reflections.json"
 FAILURE_PATTERNS_FILE = BRAIN_DIR / "code_failure_patterns.json"
 
 API_CONFIG_PATH = BRAIN_DIR.parent / "config" / "api_keys.json"
-REFLECTOR_MODEL = "gemini-2.5-flash"
+REFLECTOR_MODEL = "gemini-3.5-flash-lite"
 
 
 class FailurePattern:

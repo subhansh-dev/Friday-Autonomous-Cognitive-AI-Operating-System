@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 agency_agent.py — FRIDAY Agency Agent Tool
 Invokes specialized expert agent personas from agency-agents collection.
@@ -260,7 +260,7 @@ def agency_agent(parameters: dict, player=None, **kwargs) -> str:
                 max_output_tokens=8192,
             )
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=full_prompt,
                 config=config,
             )

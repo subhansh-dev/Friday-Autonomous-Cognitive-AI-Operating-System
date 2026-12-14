@@ -1,82 +1,23 @@
 """
-Chain Agent — Builds A→B exploit chains from individual findings.
+Chain Agent — Builds exploit chains from individual findings.
+Updated to use ChainGraphEngine for advanced multi-step chain discovery.
 """
 import time
 import uuid
 from typing import List
 from .base_agent import BaseAgent, AgentRole, AgentResult
 
-CHAIN_PATTERNS = [
-    {
-        "name": "Account Takeover via Info Disclosure + IDOR",
-        "requires": ["information disclosure", "idor"],
-        "combined_severity": "critical",
-        "impact": "Full account takeover — attacker can access any user's data",
-    },
-    {
-        "name": "Token Theft via CORS + XSS",
-        "requires": ["cors misconfiguration", "xss"],
-        "combined_severity": "high",
-        "impact": "Steal auth tokens from any user visiting attacker-controlled page",
-    },
-    {
-        "name": "Account Hijack via Redirect + OAuth",
-        "requires": ["open redirect", "authentication bypass"],
-        "combined_severity": "critical",
-        "impact": "Hijack accounts via OAuth redirect manipulation",
-    },
-    {
-        "name": "RCE via File Upload + Path Traversal",
-        "requires": ["file upload", "path traversal"],
-        "combined_severity": "critical",
-        "impact": "Remote code execution through uploaded webshell",
-    },
-    {
-        "name": "Privilege Escalation via IDOR + Weak Auth",
-        "requires": ["idor", "authorization bypass"],
-        "combined_severity": "high",
-        "impact": "Escalate from regular user to admin",
-    },
-    {
-        "name": "Data Exfiltration via SSRF + Info Disclosure",
-        "requires": ["ssrf", "information disclosure"],
-        "combined_severity": "high",
-        "impact": "Access cloud metadata and internal services",
-    },
-    {
-        "name": "Full Compromise via SQLi + File Write",
-        "requires": ["sql injection", "path traversal"],
-        "combined_severity": "critical",
-        "impact": "Write webshell to disk via SQL injection",
-    },
-    {
-        "name": "Auth Bypass via Command Injection + SSRF",
-        "requires": ["command injection", "ssrf"],
-        "combined_severity": "critical",
-        "impact": "Execute commands on internal infrastructure",
-    },
-]
-
-COMPLEMENTARY_PAIRS = {
-    ("information disclosure", "idor"),
-    ("xss", "cors misconfiguration"),
-    ("ssrf", "information disclosure"),
-    ("authentication bypass", "authorization bypass"),
-    ("path traversal", "sql injection"),
-    ("open redirect", "authentication bypass"),
-    ("command injection", "ssrf"),
-    ("xss", "information disclosure"),
-}
-
 
 class ChainAgent(BaseAgent):
     role = AgentRole.CHAIN
     tool_whitelist = ["findings_reader"]
-    description = "Discovers and builds exploit chains from individual findings."
+    description = "Discovers and builds exploit chains from individual findings using graph-based analysis."
 
     def execute(self, context: dict) -> AgentResult:
         start = time.time()
         findings = context.get("findings", [])
+        tech_stack = context.get("tech_stack", [])
+        endpoints = context.get("endpoints", [])
 
         if not findings:
             return self._build_result(error="No findings to analyze for chains")
@@ -87,6 +28,55 @@ class ChainAgent(BaseAgent):
             confidence=0.7,
         )
 
+        # Use the new ChainGraphEngine
+        try:
+            from cyber.chain_graph import get_chain_engine
+            engine = get_chain_engine()
+            discovered_chains = engine.discover_chains(findings, tech_stack)
+        except ImportError:
+            # Fallback to basic pattern matching
+            discovered_chains = self._fallback_chain_discovery(findings)
+
+        # Get context-aware suggestions
+        suggestions = []
+        try:
+            suggestions = engine.get_context_suggestions(tech_stack, endpoints)
+        except Exception:
+            pass
+
+        # Convert DiscoveredChain to finding dict format
+        chains = []
+        for chain in discovered_chains:
+            chain_dict = chain.to_dict()
+            chain_dict["agent"] = "CHAIN"
+            chain_dict["vuln_class"] = "Exploit Chain"
+            chain_dict["file_path"] = (
+                chain.steps[0].finding_ids[0] if chain.steps else ""
+            )
+            chains.append(chain_dict)
+
+            self.record_decision(
+                decision=f"Built chain: {chain.name} ({chain.step_count} steps)",
+                reasoning=f"Severity: {chain.severity.value}, "
+                         f"Confidence: {chain.confidence:.0%}, "
+                         f"Pattern: {chain.pattern_name}",
+                confidence=chain.confidence,
+            )
+
+        result = self._build_result(
+            findings=chains,
+            metadata={
+                "chains_found": len(chains),
+                "multi_step_chains": sum(1 for c in chains if c.get("is_multi_step")),
+                "context_suggestions": suggestions[:5],
+                "total_findings_analyzed": len(findings),
+            },
+        )
+        result.duration_ms = (time.time() - start) * 1000
+        return result
+
+    def _fallback_chain_discovery(self, findings: list) -> list:
+        """Fallback chain discovery if ChainGraphEngine is unavailable."""
         chains = []
 
         # Index findings by attack vector
@@ -95,104 +85,55 @@ class ChainAgent(BaseAgent):
             vc = f.get("vuln_class", "").lower().strip()
             by_vector.setdefault(vc, []).append(f)
 
-        # Check known chain patterns
-        for pattern in CHAIN_PATTERNS:
-            required = pattern["requires"]
-            available = []
-            for req in required:
-                matches = by_vector.get(req, [])
-                if matches:
-                    best = max(matches, key=lambda f: f.get("cvss_score", 0))
-                    available.append(best)
+        # Simple complementary pair matching
+        COMPLEMENTARY = [
+            ("information disclosure", "idor", "Account Takeover", "critical"),
+            ("cors misconfiguration", "xss", "Token Theft", "high"),
+            ("ssrf", "information disclosure", "Data Exfiltration", "high"),
+            ("sql injection", "path traversal", "Full Compromise", "critical"),
+            ("command injection", "ssrf", "RCE via Internal Pivot", "critical"),
+            ("open redirect", "authentication bypass", "Account Hijack", "critical"),
+            ("file upload", "path traversal", "RCE via Webshell", "critical"),
+            ("xxe", "ssrf", "XXE to SSRF", "critical"),
+            ("ssti", "unsafe deserialization", "SSTI to RCE", "critical"),
+            ("csrf", "authentication bypass", "CSRF Account Takeover", "critical"),
+        ]
 
-            if len(available) == len(required):
-                chain = self._build_chain(pattern, available)
-                chains.append(chain)
-                self.record_decision(
-                    decision=f"Built chain: {pattern['name']}",
-                    reasoning=f"Combined {len(required)} findings into {pattern['combined_severity']} chain",
-                    confidence=0.8,
-                )
+        for vc1, vc2, name, severity in COMPLEMENTARY:
+            f1_list = by_vector.get(vc1, [])
+            f2_list = by_vector.get(vc2, [])
 
-        # Ad-hoc chain discovery
-        adhoc = self._discover_adhoc(findings, by_vector)
-        chains.extend(adhoc)
+            if f1_list and f2_list:
+                f1 = max(f1_list, key=lambda f: f.get("cvss_score", 0))
+                f2 = max(f2_list, key=lambda f: f.get("cvss_score", 0))
 
-        result = self._build_result(
-            findings=chains,
-            metadata={"chains_found": len(chains)},
-        )
-        result.duration_ms = (time.time() - start) * 1000
-        return result
+                chain_id = f"chain_{uuid.uuid4().hex[:8]}"
+                cvss = {"critical": 9.5, "high": 8.0}.get(severity, 7.0)
 
-    def _build_chain(self, pattern: dict, findings: list) -> dict:
-        """Build a chain from a known pattern."""
-        chain_id = f"chain_{uuid.uuid4().hex[:8]}"
-        steps = []
-        for i, f in enumerate(findings):
-            steps.append({
-                "step": i + 1,
-                "finding_id": f.get("finding_id", ""),
-                "action": f.get("vuln_class", ""),
-                "result": f.get("summary", "")[:100],
-            })
+                chains.append({
+                    "id": chain_id,
+                    "name": f"Chain: {name}",
+                    "description": f"Combining {vc1} and {vc2}",
+                    "impact": f"Combined exploit: {vc1} + {vc2}",
+                    "severity": severity,
+                    "cvss_score": cvss,
+                    "steps": [
+                        {"step": 1, "vuln_class": vc1,
+                         "finding_ids": [f1.get("finding_id", "")],
+                         "action": f"Exploit {vc1}",
+                         "result": f1.get("summary", "")[:150]},
+                        {"step": 2, "vuln_class": vc2,
+                         "finding_ids": [f2.get("finding_id", "")],
+                         "action": f"Exploit {vc2}",
+                         "result": f2.get("summary", "")[:150]},
+                    ],
+                    "individual_findings": [
+                        f1.get("finding_id", ""), f2.get("finding_id", "")
+                    ],
+                    "confidence": 0.6,
+                    "pattern_name": "fallback",
+                    "step_count": 2,
+                    "is_multi_step": False,
+                })
 
-        return {
-            "agent": "CHAIN",
-            "vuln_class": "Exploit Chain",
-            "finding_id": chain_id,
-            "file_path": findings[0].get("file_path", ""),
-            "confidence": "plausible",
-            "cvss_score": {"critical": 9.5, "high": 8.0, "medium": 6.0}.get(
-                pattern["combined_severity"], 8.0),
-            "summary": f"Chain: {pattern['name']}",
-            "detail": f"{pattern['impact']}. Steps: {' → '.join(s['action'] for s in steps)}",
-            "chain_steps": steps,
-            "chain_name": pattern["name"],
-            "individual_findings": [f.get("finding_id", "") for f in findings],
-        }
-
-    def _discover_adhoc(self, findings: list, by_vector: dict) -> list:
-        """Discover chains not in known patterns."""
-        chains = []
-        # Simple heuristic: findings in the same file with different vuln classes
-        by_file = {}
-        for f in findings:
-            fp = f.get("file_path", "")
-            by_file.setdefault(fp, []).append(f)
-
-        for fp, file_findings in by_file.items():
-            if len(file_findings) < 2:
-                continue
-            vuln_classes = set(f.get("vuln_class", "") for f in file_findings)
-            if len(vuln_classes) >= 2:
-                # Check if any pair is complementary
-                found_chain = False
-                for vc1 in vuln_classes:
-                    if found_chain:
-                        break
-                    for vc2 in vuln_classes:
-                        if vc1 >= vc2:
-                            continue
-                        pair = tuple(sorted([vc1.lower(), vc2.lower()]))
-                        if pair in COMPLEMENTARY_PAIRS:
-                            chain_id = f"chain_{uuid.uuid4().hex[:8]}"
-                            relevant = [f for f in file_findings
-                                       if f.get("vuln_class", "").lower() in pair]
-                            chains.append({
-                                "agent": "CHAIN",
-                                "vuln_class": "Exploit Chain",
-                                "finding_id": chain_id,
-                                "file_path": fp,
-                                "confidence": "plausible",
-                                "cvss_score": 8.5,
-                                "summary": f"Ad-hoc chain: {' + '.join(vuln_classes)} in {fp}",
-                                "detail": " + ".join(f.get("summary", "")[:60] for f in relevant),
-                                "chain_steps": [{"step": i+1, "finding_id": f.get("finding_id", ""),
-                                               "action": f.get("vuln_class", "")}
-                                              for i, f in enumerate(relevant)],
-                                "individual_findings": [f.get("finding_id", "") for f in relevant],
-                            })
-                            found_chain = True
-                            break
         return chains

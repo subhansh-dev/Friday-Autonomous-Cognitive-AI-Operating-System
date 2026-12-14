@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 verification.py — FRIDAY Action Verification Layer
 Captures screenshots, verifies window focus, and uses Gemini Vision
@@ -39,7 +39,7 @@ try:
 except ImportError:
     _PIL = False
 
-_VISION_MODEL = "gemini-2.5-flash"
+_VISION_MODEL = "gemini-3.5-flash-lite"
 _client_cache = None
 _config_cache = None
 

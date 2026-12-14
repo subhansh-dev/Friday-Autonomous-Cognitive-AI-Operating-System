@@ -489,7 +489,45 @@ def _run_ps_streaming(cmd: str, params_json: str = "{}") -> str:
 # ── Non-streaming fallback (for MCP server or no player) ───────────
 
 def _run_wsl(cmd: str, timeout: int = 120) -> str:
-    """Run WSL command. Uses streaming if _active_player is set."""
+    """Run WSL command. Tries persistent bridge first, falls back to one-shot."""
+    # Try persistent WSL bridge first (much lower latency after first init)
+    try:
+        from cyber.wsl_bridge import get_wsl_bridge
+        bridge = get_wsl_bridge()
+        if bridge.is_alive():
+            result = bridge.run(cmd, timeout=timeout)
+            if result.ok:
+                out = result.stdout.strip()
+                return out if out else json.dumps({"result": "Done."})
+            elif result.exit_code == 127:
+                # Command not found — still a valid response, return error
+                return json.dumps({
+                    "error": result.stdout.strip() or f"Exit code {result.exit_code}",
+                    "output": result.stdout[:500],
+                })
+            else:
+                return json.dumps({
+                    "error": result.stdout.strip() or f"Exit code {result.exit_code}",
+                    "output": result.stdout[:500],
+                })
+        else:
+            # Bridge not alive — try to start it
+            if bridge.start(timeout=15):
+                result = bridge.run(cmd, timeout=timeout)
+                if result.ok:
+                    out = result.stdout.strip()
+                    return out if out else json.dumps({"result": "Done."})
+                else:
+                    return json.dumps({
+                        "error": result.stdout.strip() or f"Exit code {result.exit_code}",
+                        "output": result.stdout[:500],
+                    })
+    except ImportError:
+        pass  # Bridge module not available, fall through
+    except Exception:
+        pass  # Bridge failed, fall through to one-shot
+
+    # Fallback: one-shot WSL process (original behavior)
     if _active_player:
         return _run_wsl_streaming(cmd, timeout)
 

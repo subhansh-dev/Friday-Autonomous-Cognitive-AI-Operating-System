@@ -591,212 +591,125 @@ class AdversarialVerifier:
 
 class ChainBuilder:
     """
-    Builds A→B exploit chains from individual findings.
-    Low-severity findings can chain into critical exploits.
-
-    Example chains:
-    - Info disclosure (low) + IDOR (medium) = Account takeover (critical)
-    - CORS misconfig (medium) + XSS (medium) = Token theft (high)
-    - Open redirect (low) + OAuth misconfig (medium) = Account hijack (critical)
+    Builds exploit chains from individual findings.
+    Delegates to ChainGraphEngine for advanced multi-step chain discovery.
+    Falls back to basic pattern matching if chain_graph is unavailable.
     """
-
-    # Known chain patterns
-    CHAIN_PATTERNS = [
-        {
-            "name": "Account Takeover via Info Disclosure + IDOR",
-            "requires": ["information_disclosure", "idor"],
-            "combined_severity": Severity.CRITICAL,
-            "impact": "Full account takeover — attacker can access any user's data",
-        },
-        {
-            "name": "Token Theft via CORS + XSS",
-            "requires": ["cors_misconfiguration", "xss"],
-            "combined_severity": Severity.HIGH,
-            "impact": "Steal auth tokens from any user visiting attacker-controlled page",
-        },
-        {
-            "name": "Account Hijack via Redirect + OAuth",
-            "requires": ["open_redirect", "authentication_bypass"],
-            "combined_severity": Severity.CRITICAL,
-            "impact": "Hijack accounts via OAuth redirect manipulation",
-        },
-        {
-            "name": "RCE via File Upload + Path Traversal",
-            "requires": ["file_upload", "lfi"],
-            "combined_severity": Severity.CRITICAL,
-            "impact": "Remote code execution through uploaded webshell",
-        },
-        {
-            "name": "Privilege Escalation via IDOR + Weak Authorization",
-            "requires": ["idor", "authorization_bypass"],
-            "combined_severity": Severity.HIGH,
-            "impact": "Escalate from regular user to admin by modifying other users' roles",
-        },
-        {
-            "name": "Data Exfiltration via SSRF + Metadata",
-            "requires": ["ssrf", "information_disclosure"],
-            "combined_severity": Severity.HIGH,
-            "impact": "Access cloud metadata and internal services via SSRF chain",
-        },
-        {
-            "name": "Full Compromise via SQLi + File Write",
-            "requires": ["sqli", "file_upload"],
-            "combined_severity": Severity.CRITICAL,
-            "impact": "Write webshell to disk via SQL injection INTO OUTFILE",
-        },
-    ]
 
     def __init__(self, session: CyberSession):
         self.session = session
+        self._engine = None
+        try:
+            from cyber.chain_graph import get_chain_engine
+            self._engine = get_chain_engine()
+        except ImportError:
+            pass
 
     def discover_chains(self) -> List[ExploitChain]:
         """Analyze all findings and discover exploit chains."""
-        chains = []
-        finding_by_vector = defaultdict(list)
-
-        # Index findings by attack vector
+        # Convert session findings to dict format for ChainGraphEngine
+        findings_dicts = []
         for f in self.session.findings.values():
             if f.verdict != Verdict.SKIP:
-                vector_key = f.attack_vector.lower().replace(" ", "_")
-                finding_by_vector[vector_key].append(f)
+                findings_dicts.append({
+                    "finding_id": f.id,
+                    "vuln_class": f.attack_vector,
+                    "file_path": f.target,
+                    "cvss_score": f.cvss_estimate,
+                    "summary": f.description[:200],
+                    "detail": " ".join(f.evidence)[:500],
+                    "confidence": "confirmed" if f.is_verified else "plausible",
+                })
 
-        # Check each chain pattern
-        for pattern in self.CHAIN_PATTERNS:
-            required = pattern["requires"]
-            available_findings = []
+        if not findings_dicts:
+            return []
 
-            for req_vector in required:
-                matches = finding_by_vector.get(req_vector, [])
-                if matches:
-                    # Take the best finding for each vector
-                    best = max(matches, key=lambda f: f.verification_confidence)
-                    available_findings.append(best)
+        # Try ChainGraphEngine first
+        if self._engine:
+            try:
+                discovered = self._engine.discover_chains(findings_dicts)
+                chains = []
+                for dc in discovered:
+                    # Convert DiscoveredChain to ExploitChain
+                    sev_map = {
+                        "critical": Severity.CRITICAL,
+                        "high": Severity.HIGH,
+                        "medium": Severity.MEDIUM,
+                        "low": Severity.LOW,
+                        "info": Severity.INFO,
+                    }
+                    chain = ExploitChain(
+                        id=dc.id,
+                        name=dc.name,
+                        description=dc.description,
+                        steps=[s.to_dict() for s in dc.steps],
+                        combined_severity=sev_map.get(dc.severity.value, Severity.MEDIUM),
+                        combined_impact=dc.impact,
+                        individual_findings=dc.individual_findings,
+                        confidence=dc.confidence,
+                        verified=dc.verified,
+                    )
+                    # Link findings to chain
+                    for fid in dc.individual_findings:
+                        if fid in self.session.findings:
+                            self.session.findings[fid].chain_ids.append(dc.id)
+                    chains.append(chain)
+                return chains
+            except Exception as e:
+                # Fallback to basic discovery
+                pass
 
-            if len(available_findings) == len(required):
-                # All components available — build chain
-                chain = self._build_chain(pattern, available_findings)
+        # Fallback: basic pattern matching
+        return self._fallback_discover_chains(findings_dicts)
+
+    def _fallback_discover_chains(self, findings: List[dict]) -> List[ExploitChain]:
+        """Fallback chain discovery using basic complementary pairs."""
+        chains = []
+
+        # Index findings by attack vector
+        by_vector = defaultdict(list)
+        for f in findings:
+            vc = f.get("vuln_class", "").lower().replace(" ", "_")
+            by_vector[vc].append(f)
+
+        # Basic complementary pairs
+        COMPLEMENTARY = [
+            ("information_disclosure", "idor", "Account Takeover", Severity.CRITICAL),
+            ("cors_misconfiguration", "xss", "Token Theft", Severity.HIGH),
+            ("ssrf", "information_disclosure", "Data Exfiltration", Severity.HIGH),
+            ("sqli", "path_traversal", "Full Compromise", Severity.CRITICAL),
+            ("command_injection", "ssrf", "RCE via Pivot", Severity.CRITICAL),
+            ("open_redirect", "authentication_bypass", "Account Hijack", Severity.CRITICAL),
+            ("file_upload", "lfi", "RCE via Webshell", Severity.CRITICAL),
+        ]
+
+        for vc1, vc2, name, severity in COMPLEMENTARY:
+            f1_list = by_vector.get(vc1, [])
+            f2_list = by_vector.get(vc2, [])
+
+            if f1_list and f2_list:
+                f1 = max(f1_list, key=lambda f: f.get("cvss_score", 0))
+                f2 = max(f2_list, key=lambda f: f.get("cvss_score", 0))
+
+                chain_id = f"chain_{uuid.uuid4().hex[:8]}"
+                chain = ExploitChain(
+                    id=chain_id,
+                    name=f"Chain: {name}",
+                    description=f"Combining {vc1} and {vc2}",
+                    steps=[
+                        {"step": 1, "finding_id": f1.get("finding_id", ""),
+                         "action": vc1, "result": f1.get("summary", "")[:100]},
+                        {"step": 2, "finding_id": f2.get("finding_id", ""),
+                         "action": vc2, "result": f2.get("summary", "")[:100]},
+                    ],
+                    combined_severity=severity,
+                    combined_impact=f"Combined exploit: {vc1} + {vc2}",
+                    individual_findings=[f1.get("finding_id", ""), f2.get("finding_id", "")],
+                    confidence=0.6,
+                )
                 chains.append(chain)
 
-        # Also discover ad-hoc chains
-        adhoc = self._discover_adhoc_chains(finding_by_vector)
-        chains.extend(adhoc)
-
         return chains
-
-    def _build_chain(self, pattern: dict, findings: List[Finding]) -> ExploitChain:
-        """Build a chain from a known pattern."""
-        chain_id = f"chain_{uuid.uuid4().hex[:8]}"
-        steps = []
-        for i, f in enumerate(findings):
-            steps.append({
-                "step": i + 1,
-                "finding_id": f.id,
-                "action": f.attack_vector,
-                "result": f.description[:100],
-            })
-
-        chain = ExploitChain(
-            id=chain_id,
-            name=pattern["name"],
-            description=f"Chain combining {len(findings)} findings: "
-                       + " → ".join(f.attack_vector for f in findings),
-            steps=steps,
-            combined_severity=pattern["combined_severity"],
-            combined_impact=pattern["impact"],
-            individual_findings=[f.id for f in findings],
-            confidence=min(f.verification_confidence for f in findings),
-        )
-
-        # Link findings to chain
-        for f in findings:
-            f.chain_ids.append(chain_id)
-
-        return chain
-
-    def _discover_adhoc_chains(self, finding_by_vector: dict) -> List[ExploitChain]:
-        """Discover chains not in known patterns using heuristic analysis."""
-        chains = []
-        findings_list = [f for f in self.session.findings.values()
-                        if f.verdict != Verdict.SKIP]
-
-        # Look for pairs that could chain
-        for i, f1 in enumerate(findings_list):
-            for f2 in findings_list[i+1:]:
-                chain_score = self._chain_compatibility(f1, f2)
-                if chain_score >= 0.6:
-                    chain = self._build_adhoc_chain(f1, f2, chain_score)
-                    chains.append(chain)
-
-        return chains
-
-    def _chain_compatibility(self, f1: Finding, f2: Finding) -> float:
-        """Score how well two findings could chain together."""
-        score = 0.0
-
-        # Same target component
-        common_components = set(f1.affected_components) & set(f2.affected_components)
-        if common_components:
-            score += 0.3
-
-        # Complementary attack vectors
-        complementary = {
-            ("information_disclosure", "idor"),
-            ("xss", "cors_misconfiguration"),
-            ("ssrf", "information_disclosure"),
-            ("authentication_bypass", "authorization_bypass"),
-            ("file_upload", "lfi"),
-            ("sqli", "file_upload"),
-            ("open_redirect", "authentication_bypass"),
-        }
-        pair = tuple(sorted([f1.attack_vector.lower().replace(" ", "_"),
-                            f2.attack_vector.lower().replace(" ", "_")]))
-        if pair in complementary:
-            score += 0.4
-
-        # Both have evidence
-        if f1.evidence and f2.evidence:
-            score += 0.2
-
-        # Combined severity escalation
-        sev_order = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
-        max_single = max(sev_order.get(f1.severity.value, 0),
-                        sev_order.get(f2.severity.value, 0))
-        if max_single <= 2:  # Both low/medium — chain could escalate
-            score += 0.2
-
-        return min(1.0, score)
-
-    def _build_adhoc_chain(self, f1: Finding, f2: Finding, score: float) -> ExploitChain:
-        """Build an ad-hoc chain from two compatible findings."""
-        chain_id = f"chain_{uuid.uuid4().hex[:8]}"
-
-        # Escalate severity
-        sev_order = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
-        sev_names = {0: "info", 1: "low", 2: "medium", 3: "high", 4: "critical"}
-        combined_level = min(4, max(sev_order.get(f1.severity.value, 0),
-                                    sev_order.get(f2.severity.value, 0)) + 1)
-        combined_severity = Severity(sev_names[combined_level])
-
-        chain = ExploitChain(
-            id=chain_id,
-            name=f"Chain: {f1.attack_vector} → {f2.attack_vector}",
-            description=f"Combining {f1.attack_vector} and {f2.attack_vector} "
-                       f"on shared components: {', '.join(set(f1.affected_components) & set(f2.affected_components)) or 'same target'}",
-            steps=[
-                {"step": 1, "finding_id": f1.id, "action": f1.attack_vector,
-                 "result": f1.description[:100]},
-                {"step": 2, "finding_id": f2.id, "action": f2.attack_vector,
-                 "result": f2.description[:100]},
-            ],
-            combined_severity=combined_severity,
-            combined_impact=f"Combined exploit: {f1.impact or f1.description[:50]} + {f2.impact or f2.description[:50]}",
-            individual_findings=[f1.id, f2.id],
-            confidence=score,
-        )
-
-        f1.chain_ids.append(chain_id)
-        f2.chain_ids.append(chain_id)
-        return chain
 
 
 # ── Grading Engine ────────────────────────────────────────────────────

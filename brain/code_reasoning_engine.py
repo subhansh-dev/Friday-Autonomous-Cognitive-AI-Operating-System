@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 code_reasoning_engine.py — FRIDAY Deep Code Reasoning Engine
 =============================================================
@@ -37,7 +37,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 BRAIN_DIR = Path(__file__).parent.resolve()
 REASONING_FILE = BRAIN_DIR / "code_reasoning_engine.json"
 API_CONFIG_PATH = BRAIN_DIR.parent / "config" / "api_keys.json"
-REASONING_MODEL = "gemini-2.5-flash"
+REASONING_MODEL = "gemini-3.5-flash-lite"
 
 # Self-correction limits
 MAX_CORRECTION_ITERATIONS = 5

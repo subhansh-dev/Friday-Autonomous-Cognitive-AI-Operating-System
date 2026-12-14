@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "version": 1,
+    "created": "2026-05-11T21:04:44.052621",
+    "last_update": "2026-05-11T21:28:29.015226",
+    "total_markers": 1,
+    "total_regulations": 0,
+    "total_reappraisals": 2
+  },
+  "somatic_markers": {
+    "9ff70998179e:use linter": {
+      "marker_id": "9ff70998179e:use linter",
+      "situation_hash": "9ff70998179e",
+      "action": "use linter",
+      "valence": 0.7,
+      "arousal": 0.3,
+      "strength": 0.5,
+      "outcome_description": "worked well",
+      "created_at": "2026-05-11T21:07:34.672609",
+      "last_activated": "2026-05-11T21:07:34.673054",
+      "activation_count": 1
+    }
+  },
+  "emotional_memories": [
+    {
+      "memory_id": "mem1",
+      "content": "great debugging session",
+      "valence": 0.7,
+      "arousal": 0.3,
+      "emotion_label": "satisfaction",
+      "importance": 0.8,
+      "created_at": "2026-05-11T21:28:29.003350"
+    }
+  ],
+  "mood_history": [
+    {
+      "valence": -0.032,
+      "arousal": 0.157,
+      "label": "curiosity",
+      "timestamp": "2026-05-11T21:28:29.015205"
+    }
+  ],
+  "regulation_log": [],
+  "strategy_effectiveness": {
+    "neutral:acceptance": {
+      "emotion": "neutral",
+      "strategy": "acceptance",
+      "uses": 1,
+      "reported_effective": 0
+    },
+    "frustration:attentional_deployment": {
+      "emotion": "frustration",
+      "strategy": "attentional_deployment",
+      "uses": 1,
+      "reported_effective": 0
+    },
+    "curiosity:situation_selection": {
+      "emotion": "curiosity",
+      "strategy": "situation_selection",
+      "uses": 8,
+      "reported_effective": 0
+    }
+  },
+  "current_mood": {
+    "valence": -0.032,
+    "arousal": 0.157,
+    "label": "curiosity",
+    "timestamp": "2026-05-11T21:28:29.015201"
+  }
+}

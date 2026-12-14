@@ -107,6 +107,46 @@ def _require_pyautogui():
         raise RuntimeError("PyAutoGUI not installed. Run: pip install pyautogui")
 
 
+# [NEW] Retry wrapper for transient failures (screen locked, window switching, etc.)
+def _retry_transient(fn, *args, retries: int = 2, delay: float = 0.5, **kwargs):
+    """Retry a computer control action on transient failures."""
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            return fn(*args, **kwargs)
+        except pyautogui.FailSafeException:
+            raise  # Never retry failsafe
+        except Exception as e:
+            last_err = e
+            err_str = str(e).lower()
+            # Don't retry on programming errors or permanent failures
+            if any(k in err_str for k in ("not installed", "no module", "invalid")):
+                raise
+            if attempt < retries:
+                print(f"[ComputerControl] ⚠️ Attempt {attempt} failed: {e} — retrying...")
+                time.sleep(delay * attempt)
+    raise last_err
+
+
+# [NEW] Validate that a string is a plausible key name
+_VALID_KEYS = set("""
+escape f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12
+printscreen scrolllock pause insert delete home end pageup pagedown
+backspace tab enter space up down left right
+shift shiftleft shiftright alt altleft altright ctrl ctrlleft ctrlright
+win command cmd capslock numlock
+""".split()) | set(list("abcdefghijklmnopqrstuvwxyz0123456789")) | {
+    "`", "-", "=", "[", "]", "\\", ";", "'", ",", ".", "/", "browserback",
+    "browserforward", "browserrefresh", "browserstop", "browsersearch",
+    "browserfavorites", "volumemute", "volumedown", "volumeup",
+}
+
+
+def _validate_key(key: str) -> bool:
+    """Check if a key name is valid for pyautogui."""
+    return key.lower().strip() in _VALID_KEYS
+
+
 _FIRST_NAMES = [
     "Alex", "Jordan", "Taylor", "Morgan", "Casey", "Riley", "Drew", "Quinn",
     "Avery", "Blake", "Cameron", "Dakota", "Emerson", "Finley", "Harper",
@@ -191,8 +231,9 @@ def _type(text: str, interval: float = 0.03) -> str:
     if has_non_ascii or len(text) > 10:
         if _PYPERCLIP:
             pyperclip.copy(text)
-            time.sleep(0.05)
+            time.sleep(0.1)
             pyautogui.hotkey(_mod_key(), "v")
+            time.sleep(0.15)  # [FIX] Wait for paste to complete
             return f"Typed (clipboard): {text[:60]}{'…' if len(text) > 60 else ''}"
         # Fallback: strip non-ASCII and use typewrite
         text = text.encode("ascii", "ignore").decode("ascii")
@@ -218,8 +259,9 @@ def _smart_type(text: str, clear_first: bool = True) -> str:
     if has_non_ascii or len(text) > 20:
         if _PYPERCLIP:
             pyperclip.copy(text)
-            time.sleep(0.1)
+            time.sleep(0.15)
             pyautogui.hotkey(_mod_key(), "v")
+            time.sleep(0.2)  # [FIX] Wait for paste to complete
             return f"Smart-typed (clipboard): {text[:60]}{'…' if len(text) > 60 else ''}"
 
     pyautogui.typewrite(text, interval=0.04)
@@ -262,12 +304,19 @@ def _press(key: str) -> str:
 
 def _scroll(direction: str = "down", amount: int = 3) -> str:
     _require_pyautogui()
-    vertical = direction in ("up", "down")
-    clicks   = amount if direction in ("up", "right") else -amount
-    if vertical:
-        pyautogui.scroll(clicks)
+    # pyautogui.scroll: positive = up, negative = down
+    # pyautogui.hscroll: positive = right, negative = left
+    direction = direction.lower().strip()
+    if direction == "up":
+        pyautogui.scroll(amount)
+    elif direction == "down":
+        pyautogui.scroll(-amount)
+    elif direction == "right":
+        pyautogui.hscroll(amount)
+    elif direction == "left":
+        pyautogui.hscroll(-amount)
     else:
-        pyautogui.hscroll(clicks)
+        return f"Invalid scroll direction: '{direction}'. Use up/down/left/right."
     return f"Scrolled {direction} ×{amount}"
 
 
@@ -476,25 +525,37 @@ def computer_control(
     try:
         # [FIX-7] elif chain — stop checking after first match
         if action == "type":
-            return _type(params.get("text", ""))
+            return _retry_transient(_type, params.get("text", ""))
 
         elif action == "smart_type":
-            return _smart_type(
+            return _retry_transient(
+                _smart_type,
                 params.get("text", ""),
                 clear_first=params.get("clear_first", True),
             )
 
         elif action in ("click", "left_click"):
-            return _click(params.get("x"), params.get("y"), "left", 1)
+            x, y = params.get("x"), params.get("y")
+            if x is not None and y is not None:
+                return _retry_transient(_click, int(x), int(y), "left", 1)
+            # No coords — click at current position (valid)
+            return _retry_transient(_click, None, None, "left", 1)
 
         elif action == "double_click":
-            return _click(params.get("x"), params.get("y"), "left", 2)
+            x, y = params.get("x"), params.get("y")
+            if x is not None and y is not None:
+                return _retry_transient(_click, int(x), int(y), "left", 2)
+            return _retry_transient(_click, None, None, "left", 2)
 
         elif action == "right_click":
-            return _click(params.get("x"), params.get("y"), "right", 1)
+            x, y = params.get("x"), params.get("y")
+            if x is not None and y is not None:
+                return _retry_transient(_click, int(x), int(y), "right", 1)
+            return _retry_transient(_click, None, None, "right", 1)
 
         elif action == "move":
-            return _move(int(params.get("x", 0)), int(params.get("y", 0)))
+            return _retry_transient(
+                _move, int(params.get("x", 0)), int(params.get("y", 0)))
 
         elif action == "drag":
             # [FIX-8] Support both x1/y1/x2/y2 and x/y pairs
@@ -502,21 +563,32 @@ def computer_control(
             y1 = int(params.get("y1", params.get("y", 0)))
             x2 = int(params.get("x2", 0))
             y2 = int(params.get("y2", 0))
-            return _drag(x1, y1, x2, y2)
+            return _retry_transient(_drag, x1, y1, x2, y2)
 
         elif action == "hotkey":
             raw  = params.get("keys", "")
-            keys = [k.strip() for k in raw.split("+")] if isinstance(raw, str) else raw
+            keys = [k.strip().lower() for k in raw.split("+")] if isinstance(raw, str) else raw
             if not keys or not keys[0]:
                 return "No keys specified for hotkey."
-            return _hotkey(*keys)
+            # Validate each key
+            invalid = [k for k in keys if not _validate_key(k)]
+            if invalid:
+                return f"Invalid key(s): {invalid}. Use valid key names (e.g. ctrl+c, alt+tab)."
+            return _retry_transient(_hotkey, *keys)
 
         elif action == "press":
-            return _press(params.get("key", "enter"))
+            key = params.get("key", "enter").lower().strip()
+            if not _validate_key(key):
+                return f"Invalid key: '{key}'. Use a valid key name (e.g. enter, space, escape)."
+            return _retry_transient(_press, key)
 
         elif action == "scroll":
-            return _scroll(
-                direction=params.get("direction", "down"),
+            direction = params.get("direction", "down").lower().strip()
+            if direction not in ("up", "down", "left", "right"):
+                return f"Invalid scroll direction: '{direction}'. Use up/down/left/right."
+            return _retry_transient(
+                _scroll,
+                direction=direction,
                 amount=int(params.get("amount", 3)),
             )
 
@@ -552,7 +624,10 @@ def computer_control(
             return _clear_field()
 
         elif action == "focus_window":
-            return _focus_window(params.get("title", ""))
+            title = params.get("title", "")
+            if not title:
+                return "No window title provided for focus_window."
+            return _retry_transient(_focus_window, title, retries=1)
 
         elif action == "random_data":
             dt     = params.get("type", "name")

@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-executor.py — FRIDAY Autonomous Task Executor
-Takes a plan from the planner, executes steps with error recovery,
-context injection, and auto-generated code fallback.
+executor.py — FRIDAY Autonomous Task Executor (v2)
+Takes a plan from the planner, executes steps with:
+  - Persistent task state (survives replans)
+  - Result chaining (step N sees step N-1's output)
+  - Step verification (checks expected outcomes)
+  - Smart replanning (preserves completed progress)
+  - Dependency checking (steps run in correct order)
+  - Progress persistence (crash recovery)
 """
 import json
 import re
@@ -12,6 +17,7 @@ import subprocess
 import tempfile
 import os
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional, Dict, Any, List
 
@@ -27,6 +33,7 @@ def get_base_dir() -> Path:
 
 BASE_DIR        = get_base_dir()
 API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
+STATE_DIR       = BASE_DIR / "data" / "task_states"
 
 # Shared API key cache to avoid repeated file reads
 _api_key_cache: Optional[str] = None
@@ -64,6 +71,262 @@ def _generate(model_name: str, prompt: str, system: str = "") -> str:
         response = client.models.generate_content(
             model=model_name, contents=prompt)
     return response.text
+
+
+# ══════════════════════════════════════════════════════════════════════
+# TASK STATE — the heart of multi-step execution
+# ══════════════════════════════════════════════════════════════════════
+
+@dataclass
+class StepResult:
+    """Tracks the result of a single step execution."""
+    step_num:    int
+    tool:        str
+    description: str
+    status:      str = "pending"   # pending | running | success | failed | skipped
+    output:      str = ""
+    error:       str = ""
+    attempts:    int = 0
+    started_at:  float = 0.0
+    finished_at: float = 0.0
+
+
+@dataclass
+class TaskState:
+    """
+    Persistent state for a multi-step task.
+    Survives replans, tracks progress, enables result chaining.
+    """
+    task_id:        str
+    goal:           str
+    created_at:     float = field(default_factory=time.time)
+    updated_at:     float = field(default_factory=time.time)
+
+    # Plan tracking
+    plan:           dict  = field(default_factory=dict)
+    current_step:   int   = 0
+    total_steps:    int   = 0
+
+    # Step results — keyed by step number
+    step_results:   Dict[int, StepResult] = field(default_factory=dict)
+
+    # Execution history (for replanning context)
+    completed_steps: List[int] = field(default_factory=list)
+    failed_steps:    List[int] = field(default_factory=list)
+
+    # Replan tracking
+    replan_count:   int = 0
+    max_replans:    int = 3
+
+    # Metrics
+    total_tool_calls: int = 0
+    start_time:       float = field(default_factory=time.time)
+
+    # Status
+    status: str = "created"  # created | running | completed | failed | cancelled
+
+    def mark_step_running(self, step_num: int, tool: str, desc: str):
+        """Mark a step as currently running."""
+        self.current_step = step_num
+        self.step_results[step_num] = StepResult(
+            step_num=step_num, tool=tool, description=desc,
+            status="running", started_at=time.time(),
+        )
+        self.updated_at = time.time()
+
+    def mark_step_success(self, step_num: int, output: str):
+        """Mark a step as successfully completed."""
+        if step_num in self.step_results:
+            sr = self.step_results[step_num]
+            sr.status = "success"
+            sr.output = output[:2000]  # Cap stored output
+            sr.finished_at = time.time()
+        if step_num not in self.completed_steps:
+            self.completed_steps.append(step_num)
+        self.total_tool_calls += 1
+        self.updated_at = time.time()
+
+    def mark_step_failed(self, step_num: int, error: str):
+        """Mark a step as failed."""
+        if step_num in self.step_results:
+            sr = self.step_results[step_num]
+            sr.status = "failed"
+            sr.error = error[:500]
+            sr.finished_at = time.time()
+        if step_num not in self.failed_steps:
+            self.failed_steps.append(step_num)
+        self.updated_at = time.time()
+
+    def mark_step_skipped(self, step_num: int, reason: str = ""):
+        """Mark a step as skipped."""
+        if step_num in self.step_results:
+            sr = self.step_results[step_num]
+            sr.status = "skipped"
+            sr.error = reason[:200]
+            sr.finished_at = time.time()
+        if step_num not in self.completed_steps:
+            self.completed_steps.append(step_num)
+        self.updated_at = time.time()
+
+    def get_result_summary(self) -> str:
+        """Get a summary of all step results for context injection."""
+        parts = []
+        for num in sorted(self.step_results.keys()):
+            sr = self.step_results[num]
+            if sr.status == "success" and sr.output:
+                parts.append(f"Step {num} ({sr.tool}): {sr.output[:300]}")
+        return "\n".join(parts)
+
+    def get_progress_str(self) -> str:
+        """Human-readable progress string."""
+        done = len(self.completed_steps)
+        total = self.total_steps or len(self.plan.get("steps", []))
+        return f"Step {self.current_step}/{total} ({done} done, {len(self.failed_steps)} failed)"
+
+    def to_dict(self) -> dict:
+        """Serialize for persistence."""
+        return {
+            "task_id": self.task_id,
+            "goal": self.goal,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+            "current_step": self.current_step,
+            "total_steps": self.total_steps,
+            "completed_steps": self.completed_steps,
+            "failed_steps": self.failed_steps,
+            "replan_count": self.replan_count,
+            "total_tool_calls": self.total_tool_calls,
+            "start_time": self.start_time,
+            "status": self.status,
+            "step_results": {
+                str(k): {
+                    "step_num": v.step_num, "tool": v.tool,
+                    "description": v.description, "status": v.status,
+                    "output": v.output[:500], "error": v.error,
+                    "attempts": v.attempts,
+                }
+                for k, v in self.step_results.items()
+            },
+        }
+
+    def save(self):
+        """Persist state to disk for crash recovery."""
+        try:
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            path = STATE_DIR / f"{self.task_id}.json"
+            path.write_text(json.dumps(self.to_dict(), indent=2), encoding="utf-8")
+        except Exception as e:
+            print(f"[Executor] ⚠️ State save failed: {e}")
+
+    @classmethod
+    def load(cls, task_id: str) -> Optional["TaskState"]:
+        """Load persisted state from disk."""
+        try:
+            path = STATE_DIR / f"{task_id}.json"
+            if not path.exists():
+                return None
+            data = json.loads(path.read_text(encoding="utf-8"))
+            state = cls(
+                task_id=data["task_id"], goal=data["goal"],
+                created_at=data.get("created_at", 0),
+                current_step=data.get("current_step", 0),
+                total_steps=data.get("total_steps", 0),
+                completed_steps=data.get("completed_steps", []),
+                failed_steps=data.get("failed_steps", []),
+                replan_count=data.get("replan_count", 0),
+                total_tool_calls=data.get("total_tool_calls", 0),
+                start_time=data.get("start_time", 0),
+                status=data.get("status", "created"),
+            )
+            # Restore step results
+            for k, v in data.get("step_results", {}).items():
+                sr = StepResult(**v)
+                state.step_results[int(k)] = sr
+            return state
+        except Exception as e:
+            print(f"[Executor] ⚠️ State load failed: {e}")
+            return None
+
+
+# ══════════════════════════════════════════════════════════════════════
+# RESULT CHAINING — pass context between steps
+# ══════════════════════════════════════════════════════════════════════
+
+def _build_step_context(state: TaskState, current_step: dict) -> str:
+    """
+    Build context from previous step results for the current step.
+    This is what enables FRIDAY to chain results across multi-step tasks.
+    """
+    parts = []
+
+    # Add goal
+    parts.append(f"GOAL: {state.goal}")
+
+    # Add previous results
+    prev_results = state.get_result_summary()
+    if prev_results:
+        parts.append(f"\nPREVIOUS STEP RESULTS:\n{prev_results}")
+
+    # Add current step info
+    parts.append(f"\nCURRENT STEP {current_step.get('step', '?')}: "
+                 f"[{current_step.get('tool', '?')}] "
+                 f"{current_step.get('description', '?')}")
+
+    # Add what's been completed
+    if state.completed_steps:
+        done_tools = [
+            state.step_results[n].tool
+            for n in state.completed_steps
+            if n in state.step_results
+        ]
+        parts.append(f"COMPLETED TOOLS: {', '.join(done_tools)}")
+
+    return "\n".join(parts)
+
+
+def _inject_context(
+    params: dict,
+    tool: str,
+    state: TaskState,
+    goal: str = "",
+) -> dict:
+    """
+    Inject previous step results into parameters intelligently.
+    Now uses TaskState instead of raw dict for richer context.
+    """
+    if not state.step_results:
+        return params
+
+    params = dict(params)
+
+    # For file writes: inject content from previous steps if content is thin
+    if tool == "file_controller" and params.get("action") in ("write", "create_file"):
+        content = params.get("content", "")
+        if not content or len(content) < 50:
+            all_outputs = [
+                sr.output for sr in state.step_results.values()
+                if sr.status == "success" and sr.output
+                and len(sr.output) > 100
+                and sr.output not in ("Done.", "Completed.")
+            ]
+            if all_outputs:
+                combined = "\n\n---\n\n".join(all_outputs)
+                translated = _translate_to_goal_language(combined, goal)
+                params["content"] = translated
+                print(f"[Executor] 💉 Injected + translated content from "
+                      f"{len(all_outputs)} previous steps")
+
+    # For search queries: enrich with context from previous steps
+    if tool == "web_search" and not params.get("query"):
+        params["query"] = goal
+
+    # For code_helper: pass previous results as context
+    if tool in ("code_helper", "dev_agent"):
+        prev = state.get_result_summary()
+        if prev and not params.get("context"):
+            params["context"] = prev[:1000]
+
+    return params
 
 
 # ── Dangerous code patterns — blocked before execution ────────────────
@@ -197,36 +460,6 @@ def _run_generated_code(
                 pass
 
 
-# ── Context injection between steps ───────────────────────────────────
-
-def _inject_context(
-    params: dict,
-    tool: str,
-    step_results: dict,
-    goal: str = "",
-) -> dict:
-    """Inject previous step results into file write operations."""
-    if not step_results:
-        return params
-
-    params = dict(params)
-
-    if tool == "file_controller" and params.get("action") in ("write", "create_file"):
-        content = params.get("content", "")
-        if not content or len(content) < 50:
-            all_results = [
-                v for v in step_results.values()
-                if v and len(str(v)) > 100 and str(v) not in ("Done.", "Completed.")
-            ]
-            if all_results:
-                combined = "\n\n---\n\n".join(str(r) for r in all_results)
-                translated = _translate_to_goal_language(combined, goal)
-                params["content"] = translated
-                print(f"[Executor] 💉 Injected + translated content")
-
-    return params
-
-
 def _detect_language(text: str) -> str:
     try:
         result = _generate(
@@ -330,12 +563,19 @@ def _call_tool(
         f"Accomplish this task: {parameters}", speak=speak)
 
 
-# ── Agent Executor ────────────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════
+# AGENT EXECUTOR — state-aware multi-step execution
+# ══════════════════════════════════════════════════════════════════════
 
 class AgentExecutor:
     """
-    Executes a multi-step plan with error recovery.
-    Supports retry, skip, replan, and abort decisions.
+    Executes a multi-step plan with:
+      - Persistent TaskState tracking progress across steps
+      - Result chaining (each step sees previous outputs)
+      - Step verification (checks if action had expected effect)
+      - Smart replanning (preserves completed work, only redoes failed)
+      - Dependency-aware ordering
+      - Crash recovery via state persistence
     """
 
     MAX_REPLAN_ATTEMPTS = 3
@@ -349,6 +589,7 @@ class AgentExecutor:
             "steps_skipped": 0,
             "replan_count": 0,
             "total_time": 0.0,
+            "tool_calls": 0,
         }
 
     def execute(
@@ -356,16 +597,26 @@ class AgentExecutor:
         goal: str,
         speak: Optional[Callable] = None,
         cancel_flag: Optional[threading.Event] = None,
-        on_step_start: Optional[Callable] = None,    # progress callback
-        on_step_done: Optional[Callable] = None,      # progress callback
+        on_step_start: Optional[Callable] = None,
+        on_step_done: Optional[Callable] = None,
+        task_id: Optional[str] = None,
     ) -> str:
         print(f"\n[Executor] 🎯 Goal: {goal}")
         start_time = time.time()
 
-        replan_attempts = 0
+        # Initialize task state
+        import uuid
+        state = TaskState(
+            task_id=task_id or str(uuid.uuid4())[:8],
+            goal=goal,
+        )
+
         completed_steps: List[dict] = []
-        step_results: Dict[Any, str] = {}
         plan = create_plan(goal)
+        state.plan = plan
+        state.total_steps = len(plan.get("steps", []))
+        state.status = "running"
+        state.save()
 
         while True:
             # Overall timeout check
@@ -377,6 +628,8 @@ class AgentExecutor:
                 if speak:
                     speak(msg)
                 self._metrics["total_time"] = elapsed
+                state.status = "failed"
+                state.save()
                 return msg
 
             steps = plan.get("steps", [])
@@ -384,7 +637,12 @@ class AgentExecutor:
                 msg = "I couldn't create a valid plan for this task, sir."
                 if speak:
                     speak(msg)
+                state.status = "failed"
+                state.save()
                 return msg
+
+            # Sort steps by dependency order if dependencies exist
+            steps = self._sort_by_dependencies(steps)
 
             success      = True
             failed_step  = None
@@ -394,6 +652,8 @@ class AgentExecutor:
                 if cancel_flag and cancel_flag.is_set():
                     if speak:
                         speak("Task cancelled, sir.")
+                    state.status = "cancelled"
+                    state.save()
                     return "Task cancelled."
 
                 step_num = step.get("step", "?")
@@ -402,10 +662,29 @@ class AgentExecutor:
                 params   = step.get("parameters", {})
                 critical = step.get("critical", False)
 
-                # Inject context from previous steps
-                params = _inject_context(params, tool, step_results, goal=goal)
+                # Skip already-completed steps (replan recovery)
+                if isinstance(step_num, int) and step_num in state.completed_steps:
+                    print(f"[Executor] ⏭️ Step {step_num} already done — skipping")
+                    continue
+
+                # Build context from previous results (RESULT CHAINING)
+                context = _build_step_context(state, step)
+                params  = _inject_context(params, tool, state, goal=goal)
+
+                # Inject context into params for tools that benefit from it
+                if context and tool in ("web_search", "web_research", "code_helper", "dev_agent"):
+                    if not params.get("context"):
+                        params["context"] = context[:500]
 
                 print(f"\n[Executor] ▶️ Step {step_num}: [{tool}] {desc}")
+                print(f"[Executor] 📊 {state.get_progress_str()}")
+
+                # Mark as running in state
+                state.mark_step_running(
+                    step_num if isinstance(step_num, int) else 0,
+                    tool, desc,
+                )
+                state.save()
 
                 # Progress callback
                 if on_step_start:
@@ -422,17 +701,33 @@ class AgentExecutor:
                         break
                     try:
                         result = _call_tool(tool, params, speak)
-                        step_results[step_num] = str(result)
+                        result_str = str(result)
+
+                        # ── STEP VERIFICATION ──
+                        verified = self._verify_step(
+                            step, result_str, state, speak)
+                        if not verified:
+                            raise RuntimeError(
+                                f"Step verification failed: "
+                                f"tool returned unexpected result")
+
+                        # Mark success in state
+                        if isinstance(step_num, int):
+                            state.mark_step_success(step_num, result_str)
                         completed_steps.append(step)
                         self._metrics["steps_completed"] += 1
+                        self._metrics["tool_calls"] += 1
+                        state.save()
+
                         print(f"[Executor] ✅ Step {step_num} done: "
-                              f"{str(result)[:100]}")
+                              f"{result_str[:100]}")
                         step_ok = True
 
                         # Progress callback
                         if on_step_done:
                             try:
-                                on_step_done(step_num, "success", str(result)[:200])
+                                on_step_done(step_num, "success",
+                                             result_str[:200])
                             except Exception:
                                 pass
                         break
@@ -441,6 +736,11 @@ class AgentExecutor:
                         error_msg = str(e)
                         print(f"[Executor] ❌ Step {step_num} attempt "
                               f"{attempt} failed: {error_msg}")
+
+                        # Mark failure in state
+                        if isinstance(step_num, int):
+                            state.mark_step_failed(step_num, error_msg)
+                            state.save()
 
                         recovery = analyze_error(
                             step, error_msg, attempt=attempt,
@@ -459,8 +759,10 @@ class AgentExecutor:
 
                         elif decision == ErrorDecision.SKIP:
                             print(f"[Executor] ⏭️ Skipping step {step_num}")
+                            if isinstance(step_num, int):
+                                state.mark_step_skipped(step_num, error_msg)
+                                state.save()
                             completed_steps.append(step)
-                            step_results[step_num] = f"Skipped: {error_msg[:100]}"
                             self._metrics["steps_skipped"] += 1
                             step_ok = True
 
@@ -478,6 +780,8 @@ class AgentExecutor:
                                 speak(msg)
                             self._metrics["steps_failed"] += 1
                             self._metrics["total_time"] = time.time() - start_time
+                            state.status = "failed"
+                            state.save()
                             return msg
 
                         else:  # REPLAN
@@ -493,7 +797,10 @@ class AgentExecutor:
                                         fixed_step["parameters"],
                                         speak,
                                     )
-                                    step_results[step_num] = str(res)
+                                    if isinstance(step_num, int):
+                                        state.mark_step_success(
+                                            step_num, str(res))
+                                        state.save()
                                     completed_steps.append(step)
                                     self._metrics["steps_completed"] += 1
                                     step_ok = True
@@ -524,10 +831,13 @@ class AgentExecutor:
 
             if success:
                 self._metrics["total_time"] = time.time() - start_time
-                return self._summarize(goal, completed_steps, speak)
+                state.status = "completed"
+                state.save()
+                return self._summarize(goal, completed_steps, speak, state)
 
-            replan_attempts += 1
-            self._metrics["replan_count"] = replan_attempts
+            # ── SMART REPLAN — preserve completed progress ──
+            state.replan_count += 1
+            replan_attempts = state.replan_count
 
             if replan_attempts >= self.MAX_REPLAN_ATTEMPTS:
                 msg = (f"Task failed after {replan_attempts} "
@@ -535,19 +845,110 @@ class AgentExecutor:
                 if speak:
                     speak(msg)
                 self._metrics["total_time"] = time.time() - start_time
+                self._metrics["replan_count"] = replan_attempts
+                state.status = "failed"
+                state.save()
                 return msg
 
             if speak:
                 speak("Adjusting my approach, sir.")
 
-            print(f"[Executor] 🔄 Replan #{replan_attempts}")
-            plan = replan(goal, completed_steps, failed_step, failed_error)
+            print(f"[Executor] 🔄 Replan #{replan_attempts} "
+                  f"(preserving {len(state.completed_steps)} completed steps)")
+
+            # Replan with FULL context of what's been done
+            plan = replan(
+                goal,
+                completed_steps,
+                failed_step,
+                failed_error,
+                state=state,  # Pass state for richer replanning context
+            )
+            state.plan = plan
+            state.total_steps = len(plan.get("steps", []))
+            state.save()
+            self._metrics["replan_count"] = replan_attempts
+
+    def _sort_by_dependencies(self, steps: list) -> list:
+        """
+        Sort steps by their depends_on field if present.
+        Falls back to original order if no dependencies.
+        """
+        has_deps = any(s.get("depends_on") for s in steps)
+        if not has_deps:
+            return steps
+
+        sorted_steps = []
+        remaining = list(steps)
+        resolved = set()
+
+        while remaining:
+            progressed = False
+            for step in list(remaining):
+                deps = step.get("depends_on", [])
+                if all(d in resolved for d in deps):
+                    sorted_steps.append(step)
+                    resolved.add(step.get("step", len(sorted_steps)))
+                    remaining.remove(step)
+                    progressed = True
+            if not progressed:
+                # Circular dependency or missing — just append rest
+                sorted_steps.extend(remaining)
+                break
+
+        return sorted_steps
+
+    def _verify_step(
+        self,
+        step: dict,
+        result: str,
+        state: TaskState,
+        speak: Optional[Callable],
+    ) -> bool:
+        """
+        Verify that a step's result is plausible.
+        Returns True if result looks valid, False if suspicious.
+        """
+        if not result or result.strip() in ("", "None", "null"):
+            print(f"[Executor] ⚠️ Step returned empty result")
+            return False
+
+        # Check for common failure indicators
+        failure_indicators = [
+            "failed", "error", "exception", "traceback",
+            "not found", "permission denied", "access denied",
+            "timeout", "timed out", "refused", "denied",
+        ]
+        result_lower = result.lower()
+        failure_hits = sum(1 for fi in failure_indicators if fi in result_lower)
+
+        # If result is mostly failure indicators, flag it
+        if failure_hits >= 3:
+            print(f"[Executor] ⚠️ Step result looks like failure "
+                  f"({failure_hits} failure indicators)")
+            return False
+
+        # For web_search: check we got actual results
+        if step.get("tool") == "web_search":
+            if len(result) < 50:
+                print(f"[Executor] ⚠️ web_search returned very short result")
+                return False
+
+        # For file_controller write: check it says success
+        if step.get("tool") == "file_controller":
+            if step.get("parameters", {}).get("action") in ("write", "create_file"):
+                if "error" in result_lower and "success" not in result_lower:
+                    print(f"[Executor] ⚠️ file_controller write may have failed")
+                    return False
+
+        return True
 
     def _summarize(
         self,
         goal: str,
         completed_steps: list,
         speak: Optional[Callable],
+        state: Optional[TaskState] = None,
     ) -> str:
         step_count = len(completed_steps)
         fallback = (f"All done, sir. Completed {step_count} "
@@ -555,9 +956,16 @@ class AgentExecutor:
 
         steps_str = "\n".join(
             f"- {s.get('description', '')}" for s in completed_steps)
+
+        # Include actual results in summary prompt for better output
+        results_context = ""
+        if state:
+            results_context = f"\n\nActual results:\n{state.get_result_summary()[:1000]}"
+
         prompt = (
             f'User goal: "{goal}"\n'
-            f"Completed steps:\n{steps_str}\n\n"
+            f"Completed steps:\n{steps_str}"
+            f"{results_context}\n\n"
             "Write a single natural sentence summarizing what was "
             "accomplished. Address the user as 'sir'. "
             "Be direct and positive. Max 30 words."

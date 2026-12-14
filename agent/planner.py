@@ -30,13 +30,18 @@ Your job: break any user goal into a sequence of steps using ONLY the tools list
 
 ABSOLUTE RULES:
 - NEVER use generated_code or write Python scripts. It does not exist.
-- NEVER reference previous step results in parameters. Every step is independent.
+- Each step SHOULD build on the results of previous steps where possible.
 - Use web_search for ANY information retrieval, research, or current data.
 - Use file_controller to save content to disk.
 - Max 7 steps. Use the minimum steps needed.
 - For dates: use YYYY-MM-DD format. For "today" use the actual current date provided.
 - For times: use HH:MM 24h format. For "in 30 minutes" calculate from current time.
 - Always fill in ALL required parameters. Never leave them as placeholders.
+- Steps that depend on previous results should use the "depends_on" field.
+
+IMPORTANT: When a step produces data that the NEXT step needs (e.g., search results → write file),
+make the content parameter reference the previous step's output. The executor will automatically
+inject previous results into thin content fields.
 
 AVAILABLE TOOLS AND THEIR PARAMETERS:
 
@@ -305,6 +310,10 @@ def _validate_plan(plan: dict) -> dict:
         if "critical" not in step:
             step["critical"] = True
 
+        # [NEW] Ensure depends_on field exists (for dependency ordering)
+        if "depends_on" not in step:
+            step["depends_on"] = []
+
         # Check required params
         required = REQUIRED_PARAMS.get(step["tool"], [])
         params = step["parameters"]
@@ -394,22 +403,39 @@ def replan(
     completed_steps: list,
     failed_step: dict,
     error: str,
+    state=None,  # [NEW] TaskState for richer replanning context
 ) -> dict:
     completed_summary = "\n".join(
         f"  - Step {s.get('step', '?')} ({s.get('tool', '?')}): DONE"
         for s in completed_steps
     )
 
+    # [NEW] Include actual results from completed steps for better context
+    results_context = ""
+    if state and hasattr(state, 'get_result_summary'):
+        results = state.get_result_summary()
+        if results:
+            results_context = f"\n\nActual results from completed steps:\n{results[:1500]}"
+
+    # [NEW] Include failed step details
+    failed_context = ""
+    if failed_step:
+        failed_context = (
+            f"\nFailed step: [{failed_step.get('tool', '?')}] "
+            f"{failed_step.get('description', '?')}\n"
+            f"Error: {error[:300]}"
+        )
+
     prompt = (
         f"Goal: {goal}\n\n"
         f"Already completed:\n"
-        f"{completed_summary if completed_summary else '  (none)'}\n\n"
-        f"Failed step: [{failed_step.get('tool', '?')}] "
-        f"{failed_step.get('description', '?')}\n"
-        f"Error: {error[:300]}\n\n"
+        f"{completed_summary if completed_summary else '  (none)'}"
+        f"{results_context}"
+        f"{failed_context}\n\n"
         f"Create a REVISED plan for the remaining work only. "
         f"Do not repeat completed steps. "
-        f"Use a DIFFERENT approach or tool for the failed step."
+        f"Use a DIFFERENT approach or tool for the failed step. "
+        f"Each step should build on the results of previous steps."
     )
 
     prompt = _inject_time_context(prompt)

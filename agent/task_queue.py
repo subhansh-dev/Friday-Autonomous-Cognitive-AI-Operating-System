@@ -301,6 +301,7 @@ class TaskQueue:
                 cancel_flag   = task.cancel_flag,
                 on_step_start = _on_step_start,
                 on_step_done  = _on_step_done,
+                task_id       = task.task_id,  # [NEW] Pass task_id for state persistence
             )
 
             with self._lock:

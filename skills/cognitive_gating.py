@@ -24,6 +24,20 @@ from typing import Optional
 _MULTI_STEP_MARKERS = [
     "and then", "after that", "also", "first", "then", "finally",
     "once that's done", "when that's finished", "next",
+    # [NEW] More multi-step indicators
+    "step by step", "one by one", "in order", "sequentially",
+    "after you", "once you", "when you're done", "when done",
+    "then use", "then save", "then send", "then open",
+    "research.*and.*save", "find.*and.*", "search.*and.*",
+    "look.*up.*and", "check.*and.*",
+]
+
+_MULTI_STEP_PATTERNS = [
+    r"and\s+(?:then\s+)?(?:save|send|write|create|open|close|delete|upload|share)",
+    r"(?:find|search|look\s+up|research).{1,50}(?:and\s+(?:then\s+)?(?:save|send|write|create))",
+    r"(?:first|then|next|finally|afterwards?),\s",
+    r"\d+\.\s.*\d+\.\s",  # numbered lists
+    r"step\s+\d",
 ]
 
 _TOOL_DENSITY_MARKERS = [
@@ -96,7 +110,12 @@ def assess_complexity(text: str) -> dict:
 
     # Signal 2: Multi-step indicators (0-3 points)
     multi_step = _count_markers(text_stripped, _MULTI_STEP_MARKERS)
-    signals["multi_step"] = min(3, multi_step)
+    # [NEW] Also check regex patterns for multi-step
+    pattern_hits = sum(
+        1 for p in _MULTI_STEP_PATTERNS
+        if re.search(p, text_lower)
+    )
+    signals["multi_step"] = min(3, multi_step + pattern_hits)
 
     # Signal 3: Tool density — how many different actions implied (0-2 points)
     tool_hits = _count_markers(text_stripped, _TOOL_DENSITY_MARKERS)

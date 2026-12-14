@@ -221,6 +221,138 @@ class CyberPipeline:
             logger.error(f"Cognitive reasoning failed: {e}")
             result.phases_run.append(f"COGNITIVE_REASONING(ERROR: {e})")
 
+    # ── Phase 3b: Anti-Hallucination Verification ─────────────────────
+
+    def _phase_verification(self, result: UnifiedResult):
+        """Verify all findings are real, not hallucinated."""
+        try:
+            from cyber.verification import (
+                get_anti_hallucination_checker,
+                get_confidence_calibrator,
+            )
+            checker = get_anti_hallucination_checker()
+            calibrator = get_confidence_calibrator()
+
+            all_findings = self.bus.read()
+            verified_count = 0
+            calibrations = 0
+
+            for f in all_findings:
+                # Calibrate confidence/CVSS scores
+                calibrated = calibrator.calibrate_finding(f)
+                if calibrated.get("_confidence_note") or calibrated.get("_cvss_note"):
+                    calibrations += 1
+                    # Update the finding with calibrated values
+                    f.update({
+                        k: v for k, v in calibrated.items()
+                        if not k.startswith("_")
+                    })
+
+                # Verify the finding
+                verification = checker.verify_finding(f)
+                if verification.verified:
+                    verified_count += 1
+                    f["verification_confidence"] = verification.confidence_score
+                else:
+                    # Downgrade unverified findings
+                    f["confidence"] = "plausible"
+                    f["verification_note"] = verification.verification_notes
+
+            # Detect contradictions between findings
+            contradictions = checker.detect_contradictions(all_findings)
+            for c in contradictions:
+                logger.warning(f"Contradiction detected: {c['description']}")
+                finding = {
+                    "agent": "VERIFICATION",
+                    "finding_id": f"contradiction_{len(result.findings)}",
+                    "file_path": c.get("file_path", ""),
+                    "vuln_class": "Contradiction",
+                    "confidence": "plausible",
+                    "cvss_score": 0,
+                    "summary": f"[CONTRADICTION] {c['description']}",
+                    "detail": json.dumps(c),
+                }
+                self.bus.write(finding)
+
+            # Save verification report
+            checker.save_verifications()
+
+            result.phases_run.append("VERIFICATION")
+            logger.info(
+                f"Verification: {verified_count}/{len(all_findings)} verified, "
+                f"{calibrations} calibrated, {len(contradictions)} contradictions"
+            )
+        except Exception as e:
+            logger.error(f"Verification failed: {e}")
+            result.phases_run.append(f"VERIFICATION(ERROR: {e})")
+
+    # ── Phase 3c: Advanced Chain Discovery ────────────────────────────
+
+    def _phase_chain_discovery(self, target: str, result: UnifiedResult):
+        """Use ChainGraphEngine for advanced multi-step chain discovery."""
+        try:
+            from cyber.chain_graph import get_chain_engine
+            engine = get_chain_engine()
+
+            all_findings = self.bus.read()
+
+            # Extract tech stack from findings (if available)
+            tech_stack = []
+            for f in all_findings:
+                detail = f.get("detail", "")
+                if isinstance(detail, str):
+                    for tech in ["python", "django", "flask", "node", "php",
+                                 "java", "ruby", "go", "apache", "nginx",
+                                 "mysql", "postgresql", "redis", "aws"]:
+                        if tech in detail.lower():
+                            tech_stack.append(tech)
+            tech_stack = list(set(tech_stack))
+
+            # Discover chains
+            chains = engine.discover_chains(all_findings, tech_stack=tech_stack)
+
+            # Write chains as findings
+            for chain in chains:
+                chain_finding = {
+                    "agent": "CHAIN_GRAPH",
+                    "finding_id": chain.id,
+                    "file_path": target,
+                    "vuln_class": "Exploit Chain",
+                    "confidence": "confirmed" if chain.confidence > 0.7 else "plausible",
+                    "cvss_score": chain.cvss_score,
+                    "summary": f"[CHAIN:{chain.severity.value.upper()}] {chain.name} "
+                              f"({chain.step_count} steps, {chain.confidence:.0%} confidence)",
+                    "detail": json.dumps({
+                        "name": chain.name,
+                        "description": chain.description,
+                        "impact": chain.impact,
+                        "severity": chain.severity.value,
+                        "steps": [s.to_dict() for s in chain.steps],
+                        "confidence": chain.confidence,
+                        "cvss_score": chain.cvss_score,
+                        "pattern": chain.pattern_name,
+                        "individual_findings": chain.individual_findings,
+                        "prerequisites_met": chain.prerequisites_met,
+                        "missing_prerequisites": chain.missing_prerequisites,
+                    }),
+                }
+                self.bus.write(chain_finding)
+                result.findings.append(chain_finding)
+
+            # Get context suggestions
+            suggestions = engine.get_context_suggestions(tech_stack)
+            if suggestions:
+                logger.info(f"Chain suggestions: {suggestions[:3]}")
+
+            result.phases_run.append("CHAIN_DISCOVERY")
+            logger.info(
+                f"Chain discovery: {len(chains)} chains from {len(all_findings)} findings "
+                f"({sum(1 for c in chains if c.is_multi_step)} multi-step)"
+            )
+        except Exception as e:
+            logger.error(f"Chain discovery failed: {e}")
+            result.phases_run.append(f"CHAIN_DISCOVERY(ERROR: {e})")
+
     # ── Phase 3: Exploit Validation ───────────────────────────────────
 
     def _phase_exploit_validation(self, target_url: str, result: UnifiedResult):

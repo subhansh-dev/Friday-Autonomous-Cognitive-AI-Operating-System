@@ -135,6 +135,7 @@ def _check_wsl_available() -> bool:
                         capture_output=True,
                         text=True,
                         encoding=encoding,
+                        errors="replace",
                         timeout=10,
                     )
                     stdout_clean = _clean_wsl_output(r.stdout)

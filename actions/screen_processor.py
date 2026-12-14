@@ -394,21 +394,14 @@ class _VisionSession:
                 continue
             try:
                 # [FIX-3] Send raw bytes, not base64
-                # [FIX-9] Use proper SDK types
-                await self._session.send_client_content(
-                    turns=gtypes.Content(
-                        parts=[
-                            gtypes.Part(
-                                inline_data=gtypes.Blob(
-                                    mime_type=mime_type,
-                                    data=image_bytes,
-                                )
-                            ),
-                            gtypes.Part(text=user_text),
-                        ]
-                    ),
-                    turn_complete=True,
-                )
+                # [NEW MODEL] gemini-3.8-live rejects send_client_content —
+                # use realtime input for both image and text instead
+                await self._session.send_realtime_input(media=gtypes.Blob(
+                    mime_type=mime_type,
+                    data=image_bytes,
+                ))
+                if user_text:
+                    await self._session.send_realtime_input(text=user_text)
                 print(f"[Vision] 📤 Sent {len(image_bytes):,} bytes — '{user_text[:60]}'")
             except Exception as e:
                 print(f"[Vision] ⚠️  Send error: {e}")

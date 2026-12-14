@@ -114,10 +114,7 @@ class TelegramBridge:
                         self.friday._action_source = "telegram"
                         self.last_command = text
                         self.pending_response = True
-                        await self.friday.session.send_client_content(
-                            turns={"parts": [{"text": text}]},
-                            turn_complete=True
-                        )
+                        await self.friday.session.send_realtime_input(text=text)
                         # Non-blocking timeout: wait up to 30s without blocking event loop
                         try:
                             await asyncio.wait_for(

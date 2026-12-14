@@ -1781,9 +1781,7 @@ class FridayLive:
             self._last_send_content_time = time.time()
             try:
                 asyncio.run_coroutine_threadsafe(
-                    self.session.send_client_content(
-                        turns={"parts": [{"text": processed_text}]},
-                        turn_complete=True),
+                    self.session.send_realtime_input(text=processed_text),
                     self._loop,
                 )
             except Exception as e:
@@ -1832,9 +1830,7 @@ class FridayLive:
             def _send():
                 try:
                     asyncio.run_coroutine_threadsafe(
-                        self.session.send_client_content(
-                            turns={"parts": [{"text": f"[SYSTEM] {msg}"}]},
-                            turn_complete=True),
+                        self.session.send_realtime_input(text=f"[SYSTEM] {msg}"),
                         self._loop,
                     )
                 except Exception as e:
@@ -1872,9 +1868,7 @@ class FridayLive:
             self._last_send_content_time = time.time()
             try:
                 asyncio.run_coroutine_threadsafe(
-                    self.session.send_client_content(
-                        turns={"parts": [{"text": text}]},
-                        turn_complete=True),
+                    self.session.send_realtime_input(text=text),
                     self._loop,
                 )
             except Exception as e:
